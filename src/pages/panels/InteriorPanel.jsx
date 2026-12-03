@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import { useConfigurator } from '../../context/ConfiguratorContext'
 import { usePackageBadge } from '../../hooks/usePackageBadge'
 import {
@@ -44,7 +44,6 @@ export default function InteriorPanel({ activeSectionTitle }) {
     driverSideDoor, passengerSideDoor, escapeDoor, concessionDoor,
     sinkPackage,
     viewMode, setViewMode,
-    setExteriorFinish, setAngledLights, setElectrical, setBattery, setLightsRaw, setAtpRamp,
     wallInsulation, setWallInsulation,
     ceilingInsulation, setCeilingInsulation,
     floorInsulation, setFloorInsulation,
@@ -52,14 +51,11 @@ export default function InteriorPanel({ activeSectionTitle }) {
     recessedTireBox, setRecessedTireBox,
     spareTire, setSpareTire,
     lugType,
+    pitPack, togglePitPack,
     setFocusedCamera
   } = useConfigurator()
 
   const getBadge = usePackageBadge()
-
-  // Local state for new UI components (until context is fully updated)
-  const [pitPack, setPitPack] = useState(false)
-  const [pitPackOpen, setPitPackOpen] = useState(true)
 
   const show = (title) => !activeSectionTitle || activeSectionTitle === title
 
@@ -120,22 +116,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
                 price={opt.price} badge={opt.badge}
                 originalPrice={opt.originalPrice}
                 isSelected={pitPack}
-                onClick={() => {
-                  const newValue = !pitPack
-                  setPitPack(newValue)
-                  if (newValue) {
-                    setCabinetsRaw(prev => [...new Set([...prev.filter(c => c !== 'wallrun36' && c !== 'wallrun16'), 'frontbase36', 'frontoverhead16'])])
-                    setWalls('white_metal_walls')
-                    setCeiling('white_metal_ceiling')
-                    if (setExteriorFinish) setExteriorFinish('blackout')
-                    if (setBlackoutCabinetDoors) setBlackoutCabinetDoors(true)
-                    setFloorOverlay('rtp')
-                    if (setAtpRamp) setAtpRamp(true)
-                    if (setAngledLights) setAngledLights(true)
-                    if (setElectrical) setElectrical('50amp')
-                    if (setBattery) setBattery('12vdeepcycle')
-                  }
-                }}
+                onClick={togglePitPack}
                 includedItems={[
                   'Base & overhead Cabinet',
                   'ATP/RTP floor & Ramp',

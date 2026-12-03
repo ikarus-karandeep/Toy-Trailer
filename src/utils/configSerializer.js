@@ -30,7 +30,7 @@ export const CONFIG_DEFAULTS = {
   floor: '34plywood', floorOverlay: 'plywood', floorInsulation: null, walls: 'white_metal_walls',
   ceiling: 'white_metal_ceiling', wallInsulation: null, ceilingInsulation: null, atpWheelWells: false,
   cabinets: ['frontbase36'], blackoutCabinetDoors: false, useCustomCabinetColor: false, cabinetColor: 'white', toolBox: 'none', leftSide: true, rightSide: true,
-  electrical: 'none', battery: '12vbatterybox', lights: ['dome', 'racing'],
+  electrical: 'none', battery: '12vbatterybox', lights: ['dome'],
   interiorLights: { '12vleddome': 1, '12vflatpanel': 0 }, exteriorLights: [],
   ledRope: false, ventilation: 'none', climateControl: 'none', acPrep: false,
   receptacles: { '110vinterior': 0, '110vgfi': 0 }, rampType: 'doublereardoors', atpRamp: false,

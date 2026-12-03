@@ -16,9 +16,10 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
   const [focusedCamera, setFocusedCameraName] = useState(null)
   const [focusedCameraTrigger, setFocusedCameraTrigger] = useState(0)
 
-  const setFocusedCamera = useCallback((val) => {
-    setFocusedCameraName(val)
-    if (val) setFocusedCameraTrigger(t => t + 1)
+  const setFocusedCamera = useCallback(() => {
+    // Temporarily disabled: prevent option selection from triggering camera hotspots
+    // setFocusedCameraName(val)
+    // if (val) setFocusedCameraTrigger(t => t + 1)
   }, [])
 
   const [cameraResetTrigger, setCameraResetTrigger] = useState(0)
@@ -73,8 +74,27 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
   const [wheelType, setWheelType] = useState(ic.wheelType ?? 'standardsilver')
   const [spareTire, setSpareTire] = useState(ic.spareTire ?? false)
   const [sideDoorsType, setSideDoorsType] = useState(ic.sideDoorsType ?? 'flatpanel')
-  const [driverSideDoor, setDriverSideDoor] = useState(ic.driverSideDoor ?? 'none')
-  const [passengerSideDoor, setPassengerSideDoor] = useState(ic.passengerSideDoor ?? '36x72')
+  const [driverSideDoor, setDriverSideDoor] = useState(() => {
+    const initLen = parseFloat(ic.length ?? '32')
+    if (initLen <= 16) return 'none'
+    return ic.driverSideDoor ?? 'none'
+  })
+  const [passengerSideDoor, setPassengerSideDoor] = useState(() => {
+    const initLen = parseFloat(ic.length ?? '32')
+    if (initLen <= 16) return 'none'
+    return ic.passengerSideDoor ?? '36x72'
+  })
+  const prevSideDoorsRef = useRef((() => {
+    const initLen = parseFloat(ic.length ?? '32')
+    if (initLen <= 16) {
+      const prevD = ic.driverSideDoor ?? 'none'
+      const prevP = ic.passengerSideDoor ?? '36x72'
+      if (prevD !== 'none' || prevP !== 'none') {
+        return { driver: prevD, passenger: prevP }
+      }
+    }
+    return null
+  })())
   const [sideDoorBarLock, setSideDoorBarLock] = useState(ic.sideDoorBarLock ?? false)
 
   // Interior
@@ -98,7 +118,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
   // Systems
   const [electrical, setElectrical] = useState(ic.electrical ?? 'none')
   const [battery, setBattery] = useState(ic.battery ?? '12vbatterybox')
-  const [lights, setLightsRaw] = useState(ic.lights ?? ['dome', 'racing'])
+  const [lights, setLightsRaw] = useState(ic.lights ?? ['dome'])
   const [interiorLights, setInteriorLights] = useState(ic.interiorLights ?? { '12vleddome': 1, '12vflatpanel': 0 })
   const [ledRope, setLedRope] = useState(ic.ledRope ?? false)
   const [ventilation, setVentilation] = useState(ic.ventilation ?? 'none')
@@ -208,6 +228,8 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
   }, [length, awning, setAwningRaw]);
 
   // System/Exterior Addons (from Addons node graph)
+  const [pitPack, setPitPack] = useState(ic.pitPack ?? false)
+  const pitPackSnapshotRef = useRef(null)
   const [extendedTripleTongue, setExtendedTripleTongue] = useState(ic.extendedTripleTongue ?? false)
   const [radioPackageSpeaker, setRadioPackageSpeaker] = useState(ic.radioPackageSpeaker ?? false)
   const [rearSpoiler, setRearSpoiler] = useState(ic.rearSpoiler ?? false)
@@ -219,6 +241,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
   const [interiorTireMount, setInteriorTireMount] = useState(ic.interiorTireMount ?? false)
 
   const [showDimensions, setShowDimensions] = useState(false)
+  const [showWireframe, setShowWireframe] = useState(false)
 
   // Door vs Cabinet conflict resolution (Always active across all panels)
   useEffect(() => {
@@ -293,6 +316,26 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     }
   }, [width, axleCount]);
 
+  // Side doors are not available on trailers 16ft length and under;
+  // remember previously active doors so they restore when length goes back > 16ft.
+  useEffect(() => {
+    if (parseFloat(length) <= 16) {
+      if (driverSideDoor !== 'none' || passengerSideDoor !== 'none') {
+        prevSideDoorsRef.current = {
+          driver: driverSideDoor,
+          passenger: passengerSideDoor,
+        };
+        if (driverSideDoor !== 'none') setDriverSideDoor('none');
+        if (passengerSideDoor !== 'none') setPassengerSideDoor('none');
+      }
+    } else if (prevSideDoorsRef.current) {
+      const { driver, passenger } = prevSideDoorsRef.current;
+      prevSideDoorsRef.current = null;
+      if (driver !== 'none') setDriverSideDoor(driver);
+      if (passenger !== 'none') setPassengerSideDoor(passenger);
+    }
+  }, [length, driverSideDoor, passengerSideDoor]);
+
   const [visitedTabs, setVisitedTabs] = useState(new Set(['SIZE & CAPACITY']))
   const markTabVisited = useCallback((tab) => setVisitedTabs(prev => new Set([...prev, tab])), [])
   const completionPercent = useMemo(() => Math.round((visitedTabs.size / 6) * 100), [visitedTabs])
@@ -319,8 +362,70 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
   const toggleCabinet = useCallback(makeToggle(setCabinetsRaw), [])
   const toggleAwning  = useCallback(makeToggle(setAwningRaw),   [])
 
+  const togglePitPack = useCallback(() => {
+    const newValue = !pitPack
+    setPitPack(newValue)
+    if (newValue) {
+      pitPackSnapshotRef.current = {
+        cabinets: [...cabinets],
+        walls,
+        ceiling,
+        exteriorFinish,
+        blackoutCabinetDoors,
+        floorOverlay,
+        atpRamp,
+        angledLights,
+        electrical,
+        battery,
+      }
+      setCabinetsRaw(prev => [...new Set([...prev.filter(c => c !== 'wallrun36' && c !== 'wallrun16'), 'frontbase36', 'frontoverhead16'])])
+      setWalls('white_metal_walls')
+      setCeiling('white_metal_ceiling')
+      setExteriorFinish('blackout')
+      setBlackoutCabinetDoors(true)
+      setFloorOverlay('rtp')
+      setAtpRamp(true)
+      setAngledLights(true)
+      setElectrical('50amp')
+      setBattery('12vdeepcycle')
+    } else {
+      const prev = pitPackSnapshotRef.current
+      if (prev) {
+        setCabinetsRaw(curr => {
+          const next = curr.filter(c => {
+            if (c === 'frontbase36' && !prev.cabinets.includes('frontbase36')) return false
+            if (c === 'frontoverhead16' && !prev.cabinets.includes('frontoverhead16')) return false
+            return true
+          })
+          if (prev.cabinets.includes('wallrun36') && !next.includes('wallrun36') && !next.includes('frontbase36')) {
+            next.push('wallrun36')
+          }
+          if (prev.cabinets.includes('wallrun16') && !next.includes('wallrun16') && !next.includes('frontoverhead16')) {
+            next.push('wallrun16')
+          }
+          return next
+        })
+        if (walls === 'white_metal_walls') setWalls(prev.walls)
+        if (ceiling === 'white_metal_ceiling') setCeiling(prev.ceiling)
+        if (exteriorFinish === 'blackout') setExteriorFinish(prev.exteriorFinish)
+        if (blackoutCabinetDoors === true) setBlackoutCabinetDoors(prev.blackoutCabinetDoors)
+        if (floorOverlay === 'rtp') setFloorOverlay(prev.floorOverlay)
+        if (atpRamp === true) setAtpRamp(prev.atpRamp)
+        if (angledLights === true) setAngledLights(prev.angledLights)
+        if (electrical === '50amp') setElectrical(prev.electrical)
+        if (battery === '12vdeepcycle') setBattery(prev.battery)
+      }
+      pitPackSnapshotRef.current = null
+    }
+  }, [
+    pitPack, cabinets, walls, ceiling, exteriorFinish, blackoutCabinetDoors,
+    floorOverlay, atpRamp, angledLights, electrical, battery,
+  ])
+
   const applyPackage = useCallback((pkgId, pkgConfig) => {
     setPackageId(pkgId);
+    setPitPack(false);
+    pitPackSnapshotRef.current = null;
     setExteriorAccessories(pkgConfig.exteriorAccessories ?? null);
     setRearSpoiler(pkgConfig.rearSpoiler ?? false);
     setWheelType(pkgConfig.wheelType ?? 'standardsilver');
@@ -440,6 +545,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     windowSizes, setWindowSizes,
     winchSystem, setWinchSystem,
     extendedTripleTongue, setExtendedTripleTongue,
+    pitPack, setPitPack, togglePitPack,
     radioPackageSpeaker, setRadioPackageSpeaker,
     rearSpoiler, setRearSpoiler,
     ladderRacks, setLadderRacks,
@@ -447,6 +553,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     recessedTireBox, setRecessedTireBox,
     interiorTireMount, setInteriorTireMount,
     showDimensions, setShowDimensions,
+    showWireframe, setShowWireframe,
     pricing,
     totalPrice,
     completionPercent, markTabVisited,
@@ -464,8 +571,9 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     escapeDoor, concessionDoor, glassScreen, generatorBox, concessionWidth, concessionHeight, lShapeCounter, genDoor, winchSystem,
     windows, windowSizes,
     extendedTripleTongue, radioPackageSpeaker, rearSpoiler,
+    pitPack, togglePitPack,
     ladderRacks, sidewallVents, recessedTireBox, interiorTireMount,
-    showDimensions, visitedTabs, completionPercent, pricing, totalPrice,
+    showDimensions, showWireframe, visitedTabs, completionPercent, pricing, totalPrice,
     toggleLight, toggleTieDown, toggleJack, toggleCabinet, toggleAwning, markTabVisited,
   ])
 

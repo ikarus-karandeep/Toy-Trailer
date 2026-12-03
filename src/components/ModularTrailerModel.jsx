@@ -214,11 +214,12 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
     // console.log('[DEBUG RENDER] ModularTrailerModel rendering. sinkPackage is:', config.sinkPackage);
 
     const isShortTrailer = parseFloat(config.length) < 24;
+    const isShortTrailerForDoors = parseFloat(config.length) <= 16;
     const isShortTrailerForBathroom = parseFloat(config.length) < 28;
     const effectiveBathroom = isShortTrailerForBathroom ? 'none' : (config.bathroom || 'none');
 
-    let effectiveDriverDoor = config.driverSideDoor || 'none'
-    let effectivePassengerDoor = config.passengerSideDoor || 'none'
+    let effectiveDriverDoor = isShortTrailerForDoors ? 'none' : (config.driverSideDoor || 'none')
+    let effectivePassengerDoor = isShortTrailerForDoors ? 'none' : (config.passengerSideDoor || 'none')
 
     const hasSinkForLShape = config.sinkPackage && config.sinkPackage !== 'none';
     const hasBaseCabinetForLShape = config.cabinets && config.cabinets.some(c => ['wallrun36', 'frontbase36'].includes(c));
@@ -1748,10 +1749,6 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             activeAddonMeshes.push('Standard_Generator_Box')
         }
 
-        if (config.lights?.includes('racing')) {
-            activeAddonMeshes.push('Racing_Lights')
-        }
-
         // ── Interior Lighting (LIGHTS section) ──────────────────────────────
         // Debug: dump all mesh names in addons GLB so we can verify exact names
         const lightRelatedMeshes = allAddonMeshNames.filter(n => 
@@ -1807,7 +1804,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 activeAddonMeshes.push('Low Profile Ladder Rack')
                 activeAddonMeshes.push('Low_Profile_Ladder_Rack')
             } else {
-                activeAddonMeshes.push('Top_Supports')
+                activeAddonMeshes.push('Ladder Rack')
             }
         }
 
@@ -2237,11 +2234,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             if (!child.isMesh) return
             const nameLower = child.name.toLowerCase()
 
-            // Racing lights logic
             const isRacing = nameLower.includes('racing')
-            if (config.lights?.includes('racing') && isRacing) {
-                child.visible = true
-            }
 
             // Angled spoiler logic
             const isAngled = nameLower.includes('angled')
@@ -2249,11 +2242,11 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 child.visible = true
             }
 
-        // Normal spoiler logic - if it's NOT racing and NOT angled, it MUST be the normal wing!
-        if (config.exteriorAccessories === 'rearwings' && !isRacing && !isAngled) {
-            child.visible = true
-        }
-    })
+            // Normal spoiler logic - if it's NOT racing and NOT angled, it MUST be the normal wing!
+            if (config.exteriorAccessories === 'rearwings' && !isRacing && !isAngled) {
+                child.visible = true
+            }
+        })
 
     // ── Awning ───────────────────────────────────────────────────────────
     if (awning) {

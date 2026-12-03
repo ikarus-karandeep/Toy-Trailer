@@ -158,63 +158,71 @@ export default function LoadingPanel({ activeSectionTitle }) {
       {show('SIDE DOOR') && (
         <div className="contents">
         <OptionSection title="SIDE DOOR">
-          <p className="text-gray-400 text-xs tracking-wider mb-4 -mt-3">36" X 72" Steel base (Standard on Passenger Side)</p>
-          
-          <div className="mb-4">
-            <p className="text-gray-400 text-[10px] tracking-wider mb-2 uppercase">Side door placement</p>
-            <div className="w-full">
-              <SegmentedControl
-                options={SIDE_DOOR_PLACEMENT_OPTIONS}
-                value={sideDoorPlacement}
-                onChange={(val) => {
-                  setSideDoorPlacement(val)
-                  if (currentSideDoor !== 'none') {
-                    setFocusedCamera(val === 'driver' ? 'Door L Camera' : 'Door R Camera')
-                  }
-                }}
-              />
-            </div>
-          </div>
+          {parseFloat(length) <= 16 ? (
+            <p className="text-gray-400 text-xs tracking-wider mb-4 -mt-3">
+              * Side door options are hidden for trailers 16ft length and under.
+            </p>
+          ) : (
+            <>
+              <p className="text-gray-400 text-xs tracking-wider mb-4 -mt-3">36" X 72" Steel base (Standard on Passenger Side)</p>
               
-              <div className="flex flex-wrap gap-2">
-                {SIDE_DOOR_SIZE_OPTIONS.map((opt) => {
-                  let price = opt.price;
-                  if (sideDoorPlacement === 'driver') {
-                    if (opt.id === '48x78') price = 120;
-                    else price = 0;
-                  } else {
-                     if (opt.id === '48x78') price = 335;
-                     else price = 295;
-                  }
+              <div className="mb-4">
+                <p className="text-gray-400 text-[10px] tracking-wider mb-2 uppercase">Side door placement</p>
+                <div className="w-full">
+                  <SegmentedControl
+                    options={SIDE_DOOR_PLACEMENT_OPTIONS}
+                    value={sideDoorPlacement}
+                    onChange={(val) => {
+                      setSideDoorPlacement(val)
+                      if (currentSideDoor !== 'none') {
+                        setFocusedCamera(val === 'driver' ? 'Door L Camera' : 'Door R Camera')
+                      }
+                    }}
+                  />
+                </div>
+              </div>
                   
-                  return (
-                    <OptionPill
-                      key={opt.id}
-                      label={opt.label}
-                      price={opt.id === 'none' ? undefined : price}
-                      isSelected={currentSideDoor === opt.id}
-                      onClick={() => {
-                        setCurrentSideDoor(opt.id)
-                        if (opt.id !== 'none') {
-                          setFocusedCamera(sideDoorPlacement === 'driver' ? 'Door L Camera' : 'Door R Camera')
-                        }
-                      }}
+                  <div className="flex flex-wrap gap-2">
+                    {SIDE_DOOR_SIZE_OPTIONS.map((opt) => {
+                      let price = opt.price;
+                      if (sideDoorPlacement === 'driver') {
+                        if (opt.id === '48x78') price = 120;
+                        else price = 0;
+                      } else {
+                         if (opt.id === '48x78') price = 335;
+                         else price = 295;
+                      }
+                      
+                      return (
+                        <OptionPill
+                          key={opt.id}
+                          label={opt.label}
+                          price={opt.id === 'none' ? undefined : price}
+                          isSelected={currentSideDoor === opt.id}
+                          onClick={() => {
+                            setCurrentSideDoor(opt.id)
+                            if (opt.id !== 'none') {
+                              setFocusedCamera(sideDoorPlacement === 'driver' ? 'Door L Camera' : 'Door R Camera')
+                            }
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                  
+                  {/* <div className="mt-6">
+                    <ToggleSwitch
+                      label="Bar Lock on Side Door (+$60)"
+                      checked={sideDoorBarLock}
+                      onChange={setSideDoorBarLock}
                     />
-                  );
-                })}
-              </div>
-              
-              {/* <div className="mt-6">
-                <ToggleSwitch
-                  label="Bar Lock on Side Door (+$60)"
-                  checked={sideDoorBarLock}
-                  onChange={setSideDoorBarLock}
-                />
-              </div> */}
+                  </div> */}
 
-              <div className="mt-8 flex justify-center">
-                <img src="/Rear door.png" className="w-[120px] sm:w-[150px] md:w-full md:max-w-[200px] lg:max-w-[300px] mx-auto object-contain my-4" />
-              </div>
+                  <div className="mt-8 flex justify-center">
+                    <img src="/Rear door.png" className="w-[120px] sm:w-[150px] md:w-full md:max-w-[200px] lg:max-w-[300px] mx-auto object-contain my-4" />
+                  </div>
+            </>
+          )}
         </OptionSection>
         </div>
       )}

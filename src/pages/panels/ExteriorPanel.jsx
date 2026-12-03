@@ -353,7 +353,7 @@ export default function ExteriorPanel({ activeSectionTitle }) {
                   onClick={() => {
                     const nextVal = isSelected ? false : opt.id
                     setLadderRacks(nextVal)
-                    if (nextVal) setFocusedCamera("Top Supports Camera")
+                    if (nextVal) setFocusedCamera("Ladder Rack Camera")
                   }}
                 />
               )
