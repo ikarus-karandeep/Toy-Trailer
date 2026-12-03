@@ -1,6 +1,6 @@
 import LZString from 'lz-string'
 import {
-  WIDTH_OPTIONS, LENGTH_OPTIONS, INTERIOR_HEIGHT_OPTIONS,
+  WIDTH_OPTIONS, LENGTH_OPTIONS, FLOOR_FRAMING_OPTIONS, INTERIOR_HEIGHT_OPTIONS,
   AXLE_SUSPENSION_OPTIONS, AXLE_CAPACITY_OPTIONS,
   ELECTRICAL_OPTIONS, OFF_GRID_POWER_OPTIONS, INTERIOR_LIGHTING_OPTIONS, EXTERIOR_LIGHTING_OPTIONS,
   RECEPTACLE_OPTIONS,
@@ -27,13 +27,13 @@ export const CONFIG_DEFAULTS = {
   protectionType: null, protectionSize: '24', frontProtection: 'polishedcaps',
   lugType: '5lug', tireSize: '15', wheelType: 'standardsilver', spareTire: false,
   sideDoorsType: 'flatpanel', driverSideDoor: 'none', passengerSideDoor: '36x72', sideDoorBarLock: false,
-  floor: '34plywood', floorOverlay: 'plywood', floorInsulation: null, walls: 'white_metal_walls',
+  floor: '34plywood', floorFraming: '16oc', floorOverlay: 'plywood', floorInsulation: null, walls: 'white_metal_walls',
   ceiling: 'white_metal_ceiling', wallInsulation: null, ceilingInsulation: null, atpWheelWells: false,
   cabinets: ['frontbase36'], blackoutCabinetDoors: false, useCustomCabinetColor: false, cabinetColor: 'white', toolBox: 'none', leftSide: true, rightSide: true,
   electrical: 'none', battery: '12vbatterybox', lights: ['dome'],
   interiorLights: { '12vleddome': 1, '12vflatpanel': 0 }, exteriorLights: [],
   ledRope: false, ventilation: 'none', climateControl: 'none', acPrep: false,
-  receptacles: { '110vinterior': 0, '110vgfi': 0 }, rampType: 'doublereardoors', atpRamp: false,
+  receptacles: { '110vinterior': 0, '110vgfi': 0 }, rampType: 'doublereardoors', atpRamp: true,
   rearDoor: true, tieDowns: [], dRings: { floordrings: 0 }, eTracks: { wall: 0, floor: 0 },
   jacks: [], waterPackage: 'largewater', bathroom: null, awning: [], sinkPackage: null,
   angledLights: false, stairs: false, vNoseETrack: false, batteryBox: false,
@@ -157,6 +157,15 @@ export function getItemizedQuote(ctx) {
       label: ctx.axleCount === 'triple' ? 'SPREAD AXLE — TRIPLE' : 'SPREAD AXLE — TANDEM',
       price: ctx.axleCount === 'triple' ? 505 : 338,
       subtext: 'Extended wheelbase for stability & styling'
+    })
+  }
+
+  const ff = find(FLOOR_FRAMING_OPTIONS, ctx.floorFraming)
+  if (ff) {
+    foundationItems.push({
+      label: `FLOOR FRAMING: ${ff.label}`,
+      price: ff.price ?? null,
+      subtext: ff.id === '12oc' ? '12" on-center floor framing: stronger floor for heavy loads' : 'Standard cross members'
     })
   }
 

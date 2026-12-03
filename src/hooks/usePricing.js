@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import {
-  WIDTH_OPTIONS, LENGTH_OPTIONS, INTERIOR_HEIGHT_OPTIONS,
+  WIDTH_OPTIONS, LENGTH_OPTIONS, FLOOR_FRAMING_OPTIONS, INTERIOR_HEIGHT_OPTIONS,
   AXLE_SUSPENSION_OPTIONS, AXLE_CAPACITY_OPTIONS,
   ELECTRICAL_OPTIONS, OFF_GRID_POWER_OPTIONS, INTERIOR_LIGHTING_OPTIONS, EXTERIOR_LIGHTING_OPTIONS,
   RECEPTACLE_OPTIONS,
@@ -99,6 +99,7 @@ export function usePricing(ctx) {
 
     // TRAILER BUILD
     trailerBuild += getBaseTrailerPrice(ctx.width, ctx.length);
+    trailerBuild += findPrice(FLOOR_FRAMING_OPTIONS, ctx.floorFraming);
     trailerBuild += getInteriorHeightPrice(ctx.interiorHeight, ctx.length);
 
     trailerBuild += getAxleConfigurationPrice(ctx.axleCount, ctx.axleSuspension, ctx.axleCapacity, ctx.length);
@@ -297,7 +298,7 @@ export function usePricing(ctx) {
       totalPrice
     };
   }, [
-    ctx.width, ctx.length, ctx.interiorHeight, ctx.axleAtp, ctx.axleCount, ctx.axleSuspension, ctx.axleCapacity, ctx.spreadAxle,
+    ctx.width, ctx.length, ctx.floorFraming, ctx.interiorHeight, ctx.axleAtp, ctx.axleCount, ctx.axleSuspension, ctx.axleCapacity, ctx.spreadAxle,
     ctx.electrical, ctx.battery, ctx.ventilation, ctx.climateControl, ctx.acPrep, ctx.rampType, ctx.atpRamp,
     ctx.sideDoorsType, ctx.lights, ctx.interiorLights, ctx.exteriorLights, ctx.receptacles, ctx.tieDowns, ctx.jacks,
     ctx.waterPackage, ctx.bathroom, ctx.stairs, ctx.angledLights, ctx.vNoseETrack, ctx.batteryBox, ctx.sinkPackage, ctx.awning,

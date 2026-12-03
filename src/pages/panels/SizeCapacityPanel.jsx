@@ -4,7 +4,7 @@ import { usePackageBadge } from '../../hooks/usePackageBadge'
 import {
   WIDTH_OPTIONS,
   LENGTH_OPTIONS,
-  FRAME_SIZE_OPTIONS,
+  FLOOR_FRAMING_OPTIONS,
   AXLE_COUNT_OPTIONS,
   AXLE_SUSPENSION_OPTIONS,
   AXLE_CAPACITY_OPTIONS,
@@ -21,7 +21,7 @@ export default function SizeCapacityPanel({ activeSectionTitle }) {
   const {
     width, setWidth,
     length, setLength,
-    frameSize, setFrameSize,
+    floorFraming, setFloorFraming,
     axleCount, setAxleCount,
     axleSuspension, setAxleSuspension,
     axleCapacity, setAxleCapacity,
@@ -111,21 +111,21 @@ export default function SizeCapacityPanel({ activeSectionTitle }) {
         </OptionSection>
       )}
 
-      {/* FRAME SIZE (AUTO ASSIGNED) */}
-      {show('FRAME SIZE') && (
-        <OptionSection title="FRAME SIZE (AUTO ASSIGNED)">
+      {/* FLOOR FRAMING */}
+      {show('FLOOR FRAMING') && (
+        <OptionSection title="FLOOR FRAMING">
           <p className="text-gray-400 text-xs tracking-wider -mt-4">
-            8&quot; frame auto assigned (required for 8.5 x 26&apos;+ builds)
+            12&quot; on-center floor framing: stronger floor for heavy loads
           </p>
           <div className="flex flex-wrap gap-2">
-            {FRAME_SIZE_OPTIONS.map((opt) => (
+            {FLOOR_FRAMING_OPTIONS.map((opt) => (
               <OptionPill
                 key={opt.id}
                 label={opt.label}
+                price={opt.price}
                 isStandard={opt.isStandard}
-                isSelected={frameSize === opt.id}
-                isLocked={opt.locked}
-                onClick={() => setFrameSize(opt.id)}
+                isSelected={floorFraming === opt.id}
+                onClick={() => setFloorFraming(opt.id)}
               />
             ))}
           </div>

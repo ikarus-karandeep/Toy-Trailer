@@ -4959,312 +4959,11 @@
       }
     }
   },
-  "Half Bathroom": {
-    "0": {
-      "material_name": "Washroom_Panel",
-      "base_color": "//..\\Textures\\Washroom Panel_BaseColor.jpg",
-      "roughness": "//..\\Textures\\Washroom Panel_Roughness.jpg",
-      "metalness": 0.0,
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "1": {
-      "material_name": "Chrome",
-      "base_color": "//..\\Textures\\Chrome_BaseColor.png",
-      "roughness": "//..\\Textures\\Chrome_Roughness.png",
-      "metalness": "//..\\Textures\\Chrome_Metallic.png",
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "2": {
-      "material_name": "White_Ceremic",
-      "base_color": "#E7E7E7",
-      "roughness": 0.2144,
-      "metalness": 0.0744,
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "3": {
-      "material_name": "Rubber_Flooring",
-      "base_color": "//..\\Textures\\Rubber Flooring_Basecolor.jpg",
-      "roughness": "//..\\Textures\\Rubber Flooring_Roughness.jpg",
-      "metalness": 0.6571,
-      "normal": "//..\\Textures\\Rubber Flooring_Normal.jpg",
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "4": {
-      "material_name": "Mirror",
-      "base_color": "#E7E7E7",
-      "roughness": 0.0438,
-      "metalness": 1.0,
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "5": {
-      "material_name": "Black Rubber_Membranes",
-      "base_color": "//..\\Textures\\Roof_BaseColor.png",
-      "roughness": "//..\\Textures\\Roof_Roughness.png",
-      "metalness": "//..\\Textures\\Roof_Metallic.png",
-      "normal": "//..\\Textures\\Roof_Normal.png",
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "6": {
-      "material_name": "White_Ceremic_Textured",
-      "base_color": "#DEDEDE",
-      "roughness": "//..\\Textures\\Washroom Panel_Roughness.jpg",
-      "metalness": 0.3946,
-      "normal": "//..\\Textures\\Metallic_Grates_Normal.png",
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    }
-  },
-  " 36x36 Full Bathroom": {
-    "0": {
-      "material_name": "Washroom_Panel",
-      "base_color": "//..\\Textures\\Washroom Panel_BaseColor.jpg",
-      "roughness": "//..\\Textures\\Washroom Panel_Roughness.jpg",
-      "metalness": 0.0,
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "1": {
-      "material_name": "White_Ceremic",
-      "base_color": "#E7E7E7",
-      "roughness": 0.2144,
-      "metalness": 0.0744,
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "2": {
-      "material_name": "Black Rubber_Membranes",
-      "base_color": "//..\\Textures\\Roof_BaseColor.png",
-      "roughness": "//..\\Textures\\Roof_Roughness.png",
-      "metalness": "//..\\Textures\\Roof_Metallic.png",
-      "normal": "//..\\Textures\\Roof_Normal.png",
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "3": {
-      "material_name": "Chrome",
-      "base_color": "//..\\Textures\\Chrome_BaseColor.png",
-      "roughness": "//..\\Textures\\Chrome_Roughness.png",
-      "metalness": "//..\\Textures\\Chrome_Metallic.png",
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "4": {
-      "material_name": "White_Ceremic_Textured",
-      "base_color": "#DEDEDE",
-      "roughness": "//..\\Textures\\Washroom Panel_Roughness.jpg",
-      "metalness": 0.3946,
-      "normal": "//..\\Textures\\Metallic_Grates_Normal.png",
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "5": {
-      "material_name": "Tarp",
-      "base_color": "//..\\Textures\\Tarp_BaseColor.jpg",
-      "roughness": "//..\\Textures\\Tarp_Roughness.jpg",
-      "metalness": 0.0,
-      "normal": "//..\\Textures\\Tarp_Normal.jpg",
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "6": {
-      "material_name": "Mirror",
-      "base_color": "#E7E7E7",
-      "roughness": 0.0438,
-      "metalness": 1.0,
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "7": {
-      "material_name": "Rubber_Flooring",
-      "base_color": "//..\\Textures\\Rubber Flooring_Basecolor.jpg",
-      "roughness": "//..\\Textures\\Rubber Flooring_Roughness.jpg",
-      "metalness": 0.6571,
-      "normal": "//..\\Textures\\Rubber Flooring_Normal.jpg",
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "8": {
-      "material_name": "Shower_Curtain",
-      "base_color": "#E7E7E7",
-      "roughness": 0.4366,
-      "metalness": 1.0,
-      "normal": false,
-      "alpha": 0.6314,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    }
-  },
-  " 34x34 Full Bathroom": {
-    "0": {
-      "material_name": "Black Rubber_Membranes",
-      "base_color": "//..\\Textures\\Roof_BaseColor.png",
-      "roughness": "//..\\Textures\\Roof_Roughness.png",
-      "metalness": "//..\\Textures\\Roof_Metallic.png",
-      "normal": "//..\\Textures\\Roof_Normal.png",
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "1": {
-      "material_name": "Chrome",
-      "base_color": "//..\\Textures\\Chrome_BaseColor.png",
-      "roughness": "//..\\Textures\\Chrome_Roughness.png",
-      "metalness": "//..\\Textures\\Chrome_Metallic.png",
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "2": {
-      "material_name": "Tarp",
-      "base_color": "//..\\Textures\\Tarp_BaseColor.jpg",
-      "roughness": "//..\\Textures\\Tarp_Roughness.jpg",
-      "metalness": 0.0,
-      "normal": "//..\\Textures\\Tarp_Normal.jpg",
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "3": {
-      "material_name": "White_Ceremic",
-      "base_color": "#E7E7E7",
-      "roughness": 0.2144,
-      "metalness": 0.0744,
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "4": {
-      "material_name": "Rubber_Flooring",
-      "base_color": "//..\\Textures\\Rubber Flooring_Basecolor.jpg",
-      "roughness": "//..\\Textures\\Rubber Flooring_Roughness.jpg",
-      "metalness": 0.6571,
-      "normal": "//..\\Textures\\Rubber Flooring_Normal.jpg",
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "5": {
-      "material_name": "Mirror",
-      "base_color": "#E7E7E7",
-      "roughness": 0.0438,
-      "metalness": 1.0,
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "6": {
-      "material_name": "White_Ceremic_Textured",
-      "base_color": "#DEDEDE",
-      "roughness": "//..\\Textures\\Washroom Panel_Roughness.jpg",
-      "metalness": 0.3946,
-      "normal": "//..\\Textures\\Metallic_Grates_Normal.png",
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "7": {
-      "material_name": "Washroom_Panel",
-      "base_color": "//..\\Textures\\Washroom Panel_BaseColor.jpg",
-      "roughness": "//..\\Textures\\Washroom Panel_Roughness.jpg",
-      "metalness": 0.0,
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "8": {
-      "material_name": "Shower_Curtain",
-      "base_color": "#E7E7E7",
-      "roughness": 0.4366,
-      "metalness": 1.0,
-      "normal": false,
-      "alpha": 0.6314,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    }
-  },
+  "Bathroom Cabin Flat Front": {},
+  "Bathroom Cabin Gooseneck": {},
+  "Bathroom Cabin Extended V-Nose": {},
+  "Bathroom Cabin V-Nose": {},
+  "Bathroom Cabin Slant V-Nose": {},
   "Electric Awning": {
     "0": {
       "material_name": "Electric Awning",
@@ -7364,58 +7063,6 @@
       }
     }
   },
-  "110V Interior Receptacle (15 AMP)": {
-    "0": {
-      "material_name": "Black Rubber_Membranes",
-      "base_color": "//..\\Textures\\Roof_BaseColor.png",
-      "roughness": "//..\\Textures\\Roof_Roughness.png",
-      "metalness": "//..\\Textures\\Roof_Metallic.png",
-      "normal": "//..\\Textures\\Roof_Normal.png",
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    }
-  },
-  "110V GFI Receptacle (20 AMP)asdada": {
-    "0": {
-      "material_name": "Black Alloy",
-      "base_color": "//..\\Textures\\Black_Alloy_BaseColor.png",
-      "roughness": "//..\\Textures\\Black_Alloy_Roughness.png",
-      "metalness": "//..\\Textures\\Black_Alloy_Metallic.png",
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "1": {
-      "material_name": "Trailer_Detailing_DECAL",
-      "base_color": "#7B7D81",
-      "roughness": 0.09,
-      "metalness": 0.0,
-      "normal": "//..\\Textures\\Trailer_Detailing_Decals_Normal.jpg",
-      "alpha": "//..\\Textures\\Trailer_Detailing_Decals_Opacity.jpg",
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    },
-    "2": {
-      "material_name": "Interior decal",
-      "base_color": "//..\\Textures\\Interior decals_BaseColor.jpg",
-      "roughness": "//..\\Textures\\Interior decals_Roughness.jpg",
-      "metalness": "//..\\Textures\\Interior decals_Metallic.jpg",
-      "normal": "//..\\Textures\\Interior decals_Normal.jpg",
-      "alpha": "//..\\Textures\\Interior decals_Opacity.jpg",
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    }
-  },
   "Fold Down Shelf": {
     "0": {
       "material_name": "White_Ceremic",
@@ -7663,6 +7310,20 @@
       "roughness": "//..\\Textures\\Steel_Painted_Roughness.jpg",
       "metalness": 0.0,
       "normal": "//..\\Textures\\Steel_Painted_Normal.png",
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    }
+  },
+  "Smoked Non-Powered Roof Vent": {
+    "0": {
+      "material_name": "Smoked_Ceremic",
+      "base_color": "#353535",
+      "roughness": 0.2144,
+      "metalness": 0.0744,
+      "normal": false,
       "alpha": 1.0,
       "emission": {
         "color": "#FFFFFF",
@@ -8207,6 +7868,114 @@
       "roughness": 0.2144,
       "metalness": 0.0744,
       "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    }
+  },
+  "110V GFI Receptacle (20 AMP) Flat Font": {
+    "0": {
+      "material_name": "Black Rubber_Membranes",
+      "base_color": "//..\\Textures\\Roof_BaseColor.png",
+      "roughness": "//..\\Textures\\Roof_Roughness.png",
+      "metalness": "//..\\Textures\\Roof_Metallic.png",
+      "normal": "//..\\Textures\\Roof_Normal.png",
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    }
+  },
+  "110V Receptacle (15 AMP)": {
+    "0": {
+      "material_name": "Black Alloy",
+      "base_color": "//..\\Textures\\Black_Alloy_BaseColor.png",
+      "roughness": "//..\\Textures\\Black_Alloy_Roughness.png",
+      "metalness": "//..\\Textures\\Black_Alloy_Metallic.png",
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    },
+    "1": {
+      "material_name": "Trailer_Detailing_DECAL",
+      "base_color": "#7B7D81",
+      "roughness": 0.09,
+      "metalness": 0.0,
+      "normal": "//..\\Textures\\Trailer_Detailing_Decals_Normal.jpg",
+      "alpha": "//..\\Textures\\Trailer_Detailing_Decals_Opacity.jpg",
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    },
+    "2": {
+      "material_name": "Interior decal",
+      "base_color": "//..\\Textures\\Interior decals_BaseColor.jpg",
+      "roughness": "//..\\Textures\\Interior decals_Roughness.jpg",
+      "metalness": "//..\\Textures\\Interior decals_Metallic.jpg",
+      "normal": "//..\\Textures\\Interior decals_Normal.jpg",
+      "alpha": "//..\\Textures\\Interior decals_Opacity.jpg",
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    }
+  },
+  "110V GFI Receptacle (20 AMP) Extended V-Nose": {
+    "0": {
+      "material_name": "Black Rubber_Membranes",
+      "base_color": "//..\\Textures\\Roof_BaseColor.png",
+      "roughness": "//..\\Textures\\Roof_Roughness.png",
+      "metalness": "//..\\Textures\\Roof_Metallic.png",
+      "normal": "//..\\Textures\\Roof_Normal.png",
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    }
+  },
+  "110V GFI Receptacle (20 AMP) V-Nose": {
+    "0": {
+      "material_name": "Black Rubber_Membranes",
+      "base_color": "//..\\Textures\\Roof_BaseColor.png",
+      "roughness": "//..\\Textures\\Roof_Roughness.png",
+      "metalness": "//..\\Textures\\Roof_Metallic.png",
+      "normal": "//..\\Textures\\Roof_Normal.png",
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    }
+  },
+  "110V GFI Receptacle (20 AMP) Slant V-Nose": {
+    "0": {
+      "material_name": "Black Rubber_Membranes",
+      "base_color": "//..\\Textures\\Roof_BaseColor.png",
+      "roughness": "//..\\Textures\\Roof_Roughness.png",
+      "metalness": "//..\\Textures\\Roof_Metallic.png",
+      "normal": "//..\\Textures\\Roof_Normal.png",
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    }
+  },
+  "110V GFI Receptacle (20 AMP) Gooseneck": {
+    "0": {
+      "material_name": "Black Rubber_Membranes",
+      "base_color": "//..\\Textures\\Roof_BaseColor.png",
+      "roughness": "//..\\Textures\\Roof_Roughness.png",
+      "metalness": "//..\\Textures\\Roof_Metallic.png",
+      "normal": "//..\\Textures\\Roof_Normal.png",
       "alpha": 1.0,
       "emission": {
         "color": "#FFFFFF",

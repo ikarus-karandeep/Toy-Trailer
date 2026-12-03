@@ -1,5 +1,5 @@
 export const PANEL_SECTIONS = {
-  'SIZE & CAPACITY': ['WIDTH', 'LENGTH', 'FRAME SIZE', 'INTERIOR HEIGHT', 'SPREAD AXLE W/ CORVETTE FENDERS', 'AXLE SUSPENSION', 'AXLE COUNT', 'AXLE CAPACITY'],
+  'SIZE & CAPACITY': ['WIDTH', 'LENGTH', 'FLOOR FRAMING', 'INTERIOR HEIGHT', 'SPREAD AXLE W/ CORVETTE FENDERS', 'AXLE SUSPENSION', 'AXLE COUNT', 'AXLE CAPACITY'],
   'EXTERIOR': ['EXTERIOR FINISH', 'EXTERIOR ACCESSORIES', 'RADIO PACKAGE SPEAKER', 'AWNINGS', 'FRONT STYLE', 'ROOF BUILD', 'LADDER RACKS', 'TRAILER PROTECTION (SIDES & REAR)', 'TRAILER PROTECTION (FRONT)', 'WHEELS AND FINISHING'],
   'INTERIOR': ['PIT PACK', 'FLOOR', 'FLOOR INSULATION', 'WALLS', 'WALL INSULATION', 'CEILING', 'CABINETS', 'WALL RUN', 'SPARE TIRE'],
   'SYSTEMS': ['ELECTRICAL', 'LIGHTS', 'CLIMATE CONTROL'],
@@ -36,6 +36,11 @@ export const LENGTH_OPTIONS = [
   { id: '32', label: "32'", price: null },
   { id: '34', label: "34'", price: null },
   { id: '36', label: "36'", price: null },
+];
+
+export const FLOOR_FRAMING_OPTIONS = [
+  { id: '16oc', label: '16" ON-CENTER', isStandard: true },
+  { id: '12oc', label: '12" ON-CENTER', price: null },
 ];
 
 export const FRAME_SIZE_OPTIONS = [
@@ -223,8 +228,7 @@ export const FLOOR_MATERIAL_OPTIONS = [
 export const FLOOR_OVERLAY_OPTIONS = [
   { id: 'plywood', label: 'PLYWOOD', isStandard: true, image: '/plywood.png', keepTextColorOnSelect: true },
   { id: 'rtp', label: 'RTP', price: 35, badge: '+$35/LFT', subtext: 'Rubber tread plate over plywood', packageBadge: 'Race / Contractor', image: '/RTP.png' },
-  { id: 'coin', label: 'COIN', price: 35, badge: '+$35/LFT', subtext: 'Coin pattern over plywood', packageBadge: 'Race / Contractor', image: '/coin.png' },
-  { id: 'tile', label: 'TILE FLOOR', price: 440, image: '/Tile floor.png', keepTextColorOnSelect: true },
+  { id: 'coin', label: 'RUBBER COIN', price: 35, badge: '+$35/LFT', subtext: 'Coin pattern over plywood', packageBadge: 'Race / Contractor', image: '/coin.png' },
 ];
 
 export const FLOOR_INSULATION_OPTIONS = [
@@ -302,9 +306,10 @@ export const INTERIOR_LIGHTING_OPTIONS = [
 export const EXTERIOR_LIGHTING_OPTIONS = [];
 
 export const PASSIVE_VENTILATION_OPTIONS = [
-  { id: 'nonpoweredvent', label: 'NON-POWERED ROOF VENT', price: 40 },
-  { id: 'smokenonpowered', label: 'SMOKE COLORED NON-POWERED VENT', price: 40 },
-  { id: '2waysidewall', label: '2-WAY SIDEWALL VENTS (SET OF 2)', price: 100 },
+  { id: 'nonpoweredvent',  label: 'NON-POWERED ROOF VENT',             price: 40,   subtext: 'Lets heat escape through the roof.' },
+  { id: 'roofventinstead', label: 'ROOF VENT INSTEAD OF SIDE VENTS',   price: 0,    subtext: 'Swaps the standard side vents for a roof vent. No charge.' },
+  { id: 'smokenonpowered', label: 'SMOKE NON-POWERED ROOF VENT',       price: 40,   subtext: 'Same roof vent with a tinted lid.' },
+  { id: '12vpoweredvent',  label: '12V POWERED ROOF VENT',             price: 100,  subtext: 'Fan pulls hot air out. Needs a 12V battery.' },
 ];
 
 export const ROOFTOP_AC_OPTIONS = [

@@ -99,7 +99,8 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
 
   // Interior
   const [floor, setFloor] = useState(ic.floor ?? '34plywood')
-  const [floorOverlay, setFloorOverlay] = useState(ic.floorOverlay && ic.floorOverlay !== 'atp' ? ic.floorOverlay : 'plywood')
+  const [floorFraming, setFloorFraming] = useState(ic.floorFraming ?? false)
+  const [floorOverlay, setFloorOverlay] = useState(ic.floorOverlay && ic.floorOverlay !== 'atp' && ic.floorOverlay !== 'tile' ? ic.floorOverlay : 'plywood')
   const [floorInsulation, setFloorInsulation] = useState(ic.floorInsulation ?? null)
   const [walls, setWalls] = useState(ic.walls ?? 'white_metal_walls')
   const [ceiling, setCeiling] = useState(ic.ceiling ?? 'white_metal_ceiling')
@@ -132,7 +133,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
 
   // Loading
   const [rampType, setRampType] = useState(ic.rampType ?? 'doublereardoors')
-  const [atpRamp, setAtpRamp] = useState(ic.atpRamp ?? false)
+  const [atpRamp, setAtpRamp] = useState(ic.atpRamp ?? true)
 
 
 
@@ -494,6 +495,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     passengerSideDoor, setPassengerSideDoor,
     sideDoorBarLock, setSideDoorBarLock,
     floor, setFloor,
+    floorFraming, setFloorFraming,
     floorOverlay, setFloorOverlay,
     floorInsulation, setFloorInsulation,
     walls, setWalls,
@@ -563,7 +565,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     width, length, frameSize, axleCount, axleSuspension, axleCapacity, interiorHeight,
     spreadAxle, axleAngled, axleAtp, axleRating,
     exteriorFinish, selectedColor, exteriorAccessories, frontStyle, sideDoorsType, driverSideDoor, passengerSideDoor, sideDoorBarLock, roofBuild, protectionType, protectionSize, frontProtection, lugType, tireSize, wheelType, spareTire,
-    floor, floorOverlay, floorInsulation, walls, ceiling, wallInsulation, ceilingInsulation, atpWheelWells, cabinets, blackoutCabinetDoors, useCustomCabinetColor, cabinetColor, toolBox, leftSide, rightSide,
+    floor, floorFraming, floorOverlay, floorInsulation, walls, ceiling, wallInsulation, ceilingInsulation, atpWheelWells, cabinets, blackoutCabinetDoors, useCustomCabinetColor, cabinetColor, toolBox, leftSide, rightSide,
     electrical, battery, lights, interiorLights, exteriorLights, ledRope, ventilation, climateControl, acPrep, receptacles,
     rampType, atpRamp, rearDoor, tieDowns, dRings, eTracks, jacks,
     waterPackage, bathroom, awning, sinkPackage,

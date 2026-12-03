@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useConfigurator } from '../context/ConfiguratorContext'
 import {
-  WIDTH_OPTIONS, LENGTH_OPTIONS, INTERIOR_HEIGHT_OPTIONS, AXLE_RATING_OPTIONS,
+  WIDTH_OPTIONS, LENGTH_OPTIONS, FLOOR_FRAMING_OPTIONS, INTERIOR_HEIGHT_OPTIONS, AXLE_RATING_OPTIONS,
   AXLE_SUSPENSION_OPTIONS, AXLE_CAPACITY_OPTIONS,
   ELECTRICAL_OPTIONS, OFF_GRID_POWER_OPTIONS, INTERIOR_LIGHTING_OPTIONS, EXTERIOR_LIGHTING_OPTIONS,
   RECEPTACLE_OPTIONS,
@@ -121,6 +121,15 @@ export default function SummaryPanel() {
         } else {
           items.push({ label: 'SPREAD AXLE — TANDEM', price: 338, subtext: 'Extended wheelbase — wider stance, better stability, premium look', onRemove: () => ctx.setSpreadAxle(false) });
         }
+      }
+      const ff = find(FLOOR_FRAMING_OPTIONS, ctx.floorFraming);
+      if (ff) {
+        items.push({
+          label: `FLOOR FRAMING: ${ff.label}`,
+          price: ff.price ?? null,
+          subtext: ff.id === '12oc' ? '12" on-center floor framing: stronger floor for heavy loads' : 'Standard cross members',
+          ...(ff.id !== '16oc' ? { onRemove: () => ctx.setFloorFraming('16oc') } : {}),
+        });
       }
       return items
     }

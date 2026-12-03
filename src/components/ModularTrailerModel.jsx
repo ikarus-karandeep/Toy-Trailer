@@ -148,31 +148,37 @@ const FRONT_STYLE_ADDON_MESH_MAP = {
         stairs: 'Stair_(V-Nose)',
         battery: 'ATP_Battery_Box(Flat_Front,_V-Nose,_Slant_V-Nose)',
         minisplit: 'Mini Split AC V-Nose',
+        gfiReceptacle: '110V GFI Receptacle (20 AMP) V-Nose',
     },
     vnose24: {
         stairs: 'Stair_(V-Nose)',
         battery: 'ATP_Battery_Box(Flat_Front,_V-Nose,_Slant_V-Nose)',
         minisplit: 'Mini Split AC V-Nose',
+        gfiReceptacle: '110V GFI Receptacle (20 AMP) V-Nose',
     },
     flatfront: {
         stairs: 'Stair_(Flat_Front)',
         battery: 'ATP_Battery_Box(Flat_Front,_V-Nose,_Slant_V-Nose)',
         minisplit: 'Mini Split AC Flat Front',
+        gfiReceptacle: '110V GFI Receptacle (20 AMP) Flat Font',
     },
     slantvnose: {
         stairs: 'Stair_(V-Nose)',
         battery: 'ATP_Battery_Box(Flat_Front,_V-Nose,_Slant_V-Nose)',
         minisplit: 'Mini Split AC Slant V-Nose',
+        gfiReceptacle: '110V GFI Receptacle (20 AMP) Slant V-Nose',
     },
     extendedvnose: {
         stairs: 'Stair_(V-Nose)',
         battery: 'ATP_Battery_Box(Extended_V-Nose)',
         minisplit: 'Mini Split AC Extended V-Nose',
+        gfiReceptacle: '110V GFI Receptacle (20 AMP) Extended V-Nose',
     },
     gooseneck: {
         stairs: 'Stair_(V-Nose)',
         battery: 'ATP_Battery_Box(Flat_Front,_V-Nose,_Slant_V-Nose)',
         minisplit: 'Mini Split AC Gooseneck 8_5×28',
+        gfiReceptacle: '110V GFI Receptacle (20 AMP) Gooseneck',
     },
 }
 
@@ -327,10 +333,13 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     'AC_Unit', 
                     'Mini_Split_AC', 
                     'Aluminum_Sidewall_Vents',
-                    '110V_GFI_Receptacle_(20_AMP)',
-                    '110V GFI Receptacle (20 AMP)',
-                    '110V_Interior_Receptacle_(15_AMP)',
-                    '110V Interior Receptacle (15 AMP)'
+                    '110V Receptacle (15 AMP)',
+                    '110V GFI Receptacle (20 AMP) V-Nose',
+                    '110V GFI Receptacle (20 AMP) Flat Font',
+                    '110V GFI Receptacle (20 AMP) Flat Front',
+                    '110V GFI Receptacle (20 AMP) Slant V-Nose',
+                    '110V GFI Receptacle (20 AMP) Extended V-Nose',
+                    '110V GFI Receptacle (20 AMP) Gooseneck'
                 ]
                 meshesToUnparent.forEach(name => {
                     const mesh = scene.getObjectByName(name)
@@ -1808,19 +1817,27 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             }
         }
 
-        // console.log(`[DEBUG Ventilation] Current config.ventilation:`, config.ventilation)
-        if (config.sidewallVents || config.ventilation === '2waysidewall') {
-            // console.log(`[DEBUG Ventilation] Adding Aluminum_Sidewall_Vents`)
+        if (
+            config.sidewallVents ||
+            config.ventilation === '2waysidewall' ||
+            config.ventilation === '12vpoweredvent'
+        ) {
             activeAddonMeshes.push('Aluminum_Sidewall_Vents')
         }
 
         if (
-            config.ventilation === 'nonpoweredvent' || 
-            config.ventilation === 'smokenonpowered' ||
-            (config.ventilation && config.ventilation.includes('nonpowered'))
+            config.ventilation === 'nonpoweredvent' ||
+            config.ventilation === 'roofventinstead'
         ) {
-            activeAddonMeshes.push('Non-Powered_Roof_Vent') // Legacy fallback
-            activeAddonMeshes.push('Non-Powered Roof Vent') // The exact name in the GLB
+            activeAddonMeshes.push('Non-Powered Roof Vent')
+        }
+
+        if (config.ventilation === 'smokenonpowered') {
+            let smokeVentMesh = 'Smoked Non-Powered Roof Vent'
+            if (!addons.getObjectByName(smokeVentMesh) && !addons.getObjectByName(smokeVentMesh.replace(/ /g, '_'))) {
+                smokeVentMesh = 'Smoke Non-Powered Roof Vent'
+            }
+            activeAddonMeshes.push(smokeVentMesh)
         }
         if (config.recessedTireBox) {
             activeAddonMeshes.push('Recessed_Tire_Box')
@@ -1842,12 +1859,16 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         // Receptacles
         if (config.receptacles) {
             if (config.receptacles['110vgfi'] > 0) {
-                activeAddonMeshes.push('110V_GFI_Receptacle_(20_AMP)')
-                activeAddonMeshes.push('110V GFI Receptacle (20 AMP)')
+                let gfiMesh = frontStyleAddon?.gfiReceptacle || '110V GFI Receptacle (20 AMP) V-Nose';
+                if (!addons.getObjectByName(gfiMesh) && !addons.getObjectByName(gfiMesh.replace(/ /g, '_'))) {
+                    if (gfiMesh.includes('Flat Font')) {
+                        gfiMesh = gfiMesh.replace('Flat Font', 'Flat Front');
+                    }
+                }
+                activeAddonMeshes.push(gfiMesh);
             }
             if (config.receptacles['110vinterior'] > 0) {
-                activeAddonMeshes.push('110V_Interior_Receptacle_(15_AMP)')
-                activeAddonMeshes.push('110V Interior Receptacle (15 AMP)')
+                activeAddonMeshes.push('110V Receptacle (15 AMP)');
             }
         }
         
