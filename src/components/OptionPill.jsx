@@ -59,6 +59,16 @@ export default function OptionPill({
   const isInteractive = !isLocked && !disabled;
   const hasQuantity = quantity !== undefined;
   const isFull = fullWidth || hasQuantity;
+  const hasPriceLabel = !isStandard && !isLocked && (price != null || badge != null) && quantity === undefined;
+  const priceText = badge ? badge : formatPrice(price);
+  const priceColorClass = isSelected
+    ? (keepTextColorOnSelect ? 'text-gray-300' : 'text-[#DA634B]')
+    : '';
+  const showRightActions =
+    (isFull && (hasPriceLabel || originalPrice != null)) ||
+    (hasSettings && isSelected && !isLocked) ||
+    (quantity !== undefined && !isLocked) ||
+    (isMulti && quantity === undefined && !isLocked);
 
   return (
     <div
@@ -166,26 +176,30 @@ export default function OptionPill({
             STANDARD
           </span>
         )} */}
-        {!isStandard && !isLocked && (price != null || badge != null) && quantity === undefined && (
-          <span className={`flex-shrink-0 font-normal text-[12px] lg:text-[14px] ${
-             isSelected
-              ? (keepTextColorOnSelect ? 'text-gray-300' : 'text-[#DA634B]')
-              : ''
-          }`}>
-            · {badge ? badge : formatPrice(price)}
+        {!isFull && hasPriceLabel && (
+          <span className={`flex-shrink-0 font-normal text-[12px] lg:text-[14px] ${priceColorClass}`}>
+            · {priceText}
           </span>
         )}
-        {originalPrice != null && (
+        {!isFull && originalPrice != null && (
           <span className="flex-shrink-0 font-normal text-[12px] lg:text-[14px] line-through text-gray-500">
             ${originalPrice.toLocaleString()}
           </span>
         )}
       </span>
 
-      {((hasSettings && isSelected && !isLocked) || 
-        (quantity !== undefined && !isLocked) || 
-        (isMulti && quantity === undefined && !isLocked)) && (
-        <div className="relative z-10 flex items-center gap-2">
+      {showRightActions && (
+        <div className="relative z-10 flex items-center gap-2 ml-3 flex-shrink-0">
+          {isFull && hasPriceLabel && (
+            <span className={`flex-shrink-0 whitespace-nowrap font-normal text-[12px] lg:text-[14px] ${priceColorClass}`}>
+              {priceText}
+            </span>
+          )}
+          {isFull && originalPrice != null && (
+            <span className="flex-shrink-0 whitespace-nowrap font-normal text-[12px] lg:text-[14px] line-through text-gray-500">
+              ${originalPrice.toLocaleString()}
+            </span>
+          )}
           {hasSettings && isSelected && !isLocked && (
             // <button
             //   onClick={(e) => {

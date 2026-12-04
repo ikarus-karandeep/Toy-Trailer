@@ -286,6 +286,9 @@ export function usePricing(ctx) {
         }
         appearance += price; 
       });
+      if (ctx.atpCabinets && !ctx.blackoutCabinetDoors && ctx.cabinets.length > 0) {
+        appearance += 30 * (parseInt(ctx.length) || 0);
+      }
     }
     appearance += findPrice(TOOL_BOX_OPTIONS, ctx.toolBox);
 
@@ -306,7 +309,7 @@ export function usePricing(ctx) {
     ctx.rearSpoiler, ctx.ladderRacks, ctx.sidewallVents, ctx.recessedTireBox, ctx.interiorTireMount,
     ctx.exteriorFinish, ctx.exteriorAccessories, ctx.frontStyle, ctx.roofBuild,
     ctx.protectionType, ctx.protectionSize, ctx.frontProtection, ctx.lugType, ctx.tireSize, ctx.wheelType,
-    ctx.spareTire, ctx.floor, ctx.floorOverlay, ctx.floorInsulation, ctx.walls, ctx.ceiling, ctx.wallInsulation, ctx.ceilingInsulation, ctx.atpWheelWells, ctx.cabinets, ctx.toolBox, ctx.dRings, ctx.eTracks,
+    ctx.spareTire, ctx.floor, ctx.floorOverlay, ctx.floorInsulation, ctx.walls, ctx.ceiling, ctx.wallInsulation, ctx.ceilingInsulation, ctx.atpWheelWells, ctx.cabinets, ctx.blackoutCabinetDoors, ctx.atpCabinets, ctx.toolBox, ctx.dRings, ctx.eTracks,
     ctx.driverSideDoor, ctx.passengerSideDoor, ctx.sideDoorBarLock, ctx.concessionDoor,
     ctx.glassScreen, ctx.concessionWidth, ctx.concessionHeight
   ]);

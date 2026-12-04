@@ -99,13 +99,12 @@ export const EXTERIOR_FINISH_OPTIONS = [
     label: 'BLACKOUT PACKAGE', 
     price: 18, 
     badge: '+$18/LFT',
-    popular: true,
     subtext: 'Black trim, black ATP stoneguard, black ATP noseguard, black ATP fenders, black steel wheels'
   },
 ];
 
 export const EXTERIOR_ACCESSORIES_OPTIONS = [
-  { id: 'rearwingspoiler', label: 'REAR SPOILER WING W/ (2) RACING LIGHTS (STANDALONE)', price: 540, subtext: 'Rear wing — included in Race Package, available separately on any build' },
+  { id: 'rearwingspoiler', label: 'REAR SPOILER WING W/ (2) RACING LIGHTS (STANDALONE)', popular: true, popularRank: 1, popularLabel: 'REAR WING SPOILER W/ ANGLED LIGHTS', price: 540, subtext: 'Rear wing — included in Race Package, available separately on any build' },
 ];
 
 export const LADDER_RACK_OPTIONS = [
@@ -154,7 +153,7 @@ export const FRONT_STYLE_OPTIONS = [
   { id: 'vnose24', label: 'V-NOSE W/ 24" STONE GUARD' },
   { id: 'flatfront', label: 'FLAT FRONT', price: 68 },
   { id: 'slantvnose', label: 'SLANT V-NOSE W/ ATP ON SLANT', price: 203 },
-  { id: 'extendedvnose', label: "5' EXTENDED V-NOSE (INCL EXT TTT + SIDEWIND JACK)", price: 575 },
+  { id: 'extendedvnose', label: "5' EXTENDED V-NOSE (INCL EXT TTT + SIDEWIND JACK)", price: 575, popular: true, popularRank: 8, popularLabel: 'EXTENDED TRIPLE TUBE TONGUE' },
 ];
 
 export const FRONT_STYLE_NOTES = [
@@ -232,7 +231,7 @@ export const FLOOR_OVERLAY_OPTIONS = [
 ];
 
 export const FLOOR_INSULATION_OPTIONS = [
-  { id: 'rfoil_sheetmetal', label: 'R-FOIL + SHEET METAL', price: 808 },
+  { id: 'rfoil_sheetmetal', label: 'R-FOIL + SHEET METAL', price: 808, popular: true, popularRank: 6 },
 ];
 
 export const WALL_MATERIAL_OPTIONS = [
@@ -242,7 +241,7 @@ export const WALL_MATERIAL_OPTIONS = [
 ];
 
 export const WALL_INSULATION_OPTIONS = [
-  { id: 'rfoil_walls', label: 'R-FOIL (THERMAL + ACOUSTIC BATTING)', price: 23, badge: '+$23/LFT' },
+  { id: 'rfoil_walls', label: 'R-FOIL (THERMAL + ACOUSTIC BATTING)', price: 23, badge: '+$23/LFT', popular: true, popularRank: 6 },
 ];
 
 export const CEILING_MATERIAL_OPTIONS = [
@@ -251,15 +250,15 @@ export const CEILING_MATERIAL_OPTIONS = [
 ];
 
 export const CEILING_INSULATION_OPTIONS = [
-  { id: 'rfoil_ceiling', label: 'R-FOIL (THERMAL + ACOUSTIC BATTING)', price: 18, badge: '+$18/LFT' },
+  { id: 'rfoil_ceiling', label: 'R-FOIL (THERMAL + ACOUSTIC BATTING)', price: 18, badge: '+$18/LFT', popular: true, popularRank: 6 },
 ];
 
 export const BASE_CABINET_OPTIONS = [
-  { id: 'frontbase36', label: 'FRONT BASE 36"H', price: 878 },
+  { id: 'frontbase36', label: 'FRONT BASE 36"H', price: 878, popular: true, popularRank: 3 },
 ];
 
 export const OVERHEAD_CABINET_OPTIONS = [
-  { id: 'frontoverhead16', label: 'FRONT OVERHEAD 16"H', price: 945 },
+  { id: 'frontoverhead16', label: 'FRONT OVERHEAD 16"H', price: 945, popular: true, popularRank: 3 },
 ];
 
 export const WALL_RUN_OPTIONS = [
@@ -283,7 +282,7 @@ export const TOOL_BOX_OPTIONS = [
 // Systems
 export const ELECTRICAL_OPTIONS = [
   { id: 'none', label: 'NO ELECTRICAL', price: null },
-  { id: '30amp', label: '30 AMP PACKAGE', price: 450 },
+  { id: '30amp', label: '30 AMP PACKAGE', price: 450, popular: true, popularRank: 2, popularLabel: '30 AMP ELECTRICAL' },
   { id: '50amp', label: '50 AMP PACKAGE', price: 540 },
 ];
 
@@ -313,7 +312,7 @@ export const PASSIVE_VENTILATION_OPTIONS = [
 ];
 
 export const ROOFTOP_AC_OPTIONS = [
-  { id: '135kbtu', label: '13,000 BTU A/C + HEAT STRIP', price: 1485 },
+  { id: '135kbtu', label: '13,000 BTU A/C + HEAT STRIP', price: 1485, popular: true, popularRank: 5, popularLabel: 'A/C WITH HEAT STRIP (13K BTU)' },
   { id: '15kbtu', label: '15,000 BTU A/C + HEAT STRIP', price: 1755 },
 ];
 
@@ -383,11 +382,11 @@ export const ADDITIONAL_D_RINGS_OPTIONS = [
 
 export const E_TRACKS_OPTIONS = [
   { id: 'wall', label: 'WALL E-TRACK (CONTINUOUS ALUMINUM TRACK ALONG WALL)', price: 11, badge: '+$11/LFT' },
-  { id: 'floor', label: 'FLOOR E-TRACK + STEEL BACKER', price: 14, badge: '+$14/LFT' },
+  { id: 'floor', label: 'FLOOR E-TRACK + STEEL BACKER', price: 14, badge: '+$14/LFT', popular: true, popularRank: 4, popularLabel: 'FLOOR E-TRACK' },
 ];
 
 export const ELECTRIC_JACK_OPTIONS = [
-  { id: '5000relectric', label: '5000LB ELECTRIC TONGUE JACK W/ DEEP CYCLE BATTERY', price: 540 },
+  { id: '5000relectric', label: '5000LB ELECTRIC TONGUE JACK W/ DEEP CYCLE BATTERY', price: 540, popular: true, popularRank: 7, popularLabel: 'ELECTRIC TONGUE JACK' },
 ];
 
 export const STABILIZER_OPTIONS = [

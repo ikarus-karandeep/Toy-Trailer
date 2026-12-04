@@ -109,8 +109,8 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
   const [atpWheelWells, setAtpWheelWells] = useState(ic.atpWheelWells ?? false)
   const [cabinets, setCabinetsRaw] = useState(ic.cabinets ?? ['frontbase36'])
   const [blackoutCabinetDoors, setBlackoutCabinetDoors] = useState(ic.blackoutCabinetDoors ?? false)
-  const [useCustomCabinetColor, setUseCustomCabinetColor] = useState(ic.useCustomCabinetColor ?? false)
-  const [cabinetColor, setCabinetColor] = useState(ic.cabinetColor ?? 'white')
+  const [atpCabinets, setAtpCabinets] = useState(ic.atpCabinets ?? false)
+  const [cabinetColor, setCabinetColor] = useState(ic.cabinetColor ?? 'black')
 
   const [toolBox, setToolBox] = useState(ic.toolBox ?? 'none')
   const [leftSide, setLeftSide] = useState(ic.leftSide ?? true)
@@ -350,7 +350,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     rearSpoiler, ladderRacks, sidewallVents, recessedTireBox, interiorTireMount,
     exteriorFinish, exteriorAccessories, frontStyle, roofBuild,
     protectionType, protectionSize, frontProtection, lugType, tireSize, wheelType,
-    spareTire, floor, floorOverlay, floorInsulation, walls, ceiling, wallInsulation, ceilingInsulation, atpWheelWells, cabinets, toolBox, dRings, eTracks,
+    spareTire, floor, floorOverlay, floorInsulation, walls, ceiling, wallInsulation, ceilingInsulation, atpWheelWells, cabinets, blackoutCabinetDoors, atpCabinets, toolBox, dRings, eTracks,
     windows, acPrep, sideDoorBarLock, driverSideDoor, passengerSideDoor,
     concessionDoor, glassScreen, concessionWidth, concessionHeight
   })
@@ -505,7 +505,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     atpWheelWells, setAtpWheelWells,
     cabinets, setCabinetsRaw, toggleCabinet,
     blackoutCabinetDoors, setBlackoutCabinetDoors,
-    useCustomCabinetColor, setUseCustomCabinetColor,
+    atpCabinets, setAtpCabinets,
     cabinetColor, setCabinetColor,
     toolBox, setToolBox,
     leftSide, setLeftSide,
@@ -565,7 +565,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     width, length, frameSize, axleCount, axleSuspension, axleCapacity, interiorHeight,
     spreadAxle, axleAngled, axleAtp, axleRating,
     exteriorFinish, selectedColor, exteriorAccessories, frontStyle, sideDoorsType, driverSideDoor, passengerSideDoor, sideDoorBarLock, roofBuild, protectionType, protectionSize, frontProtection, lugType, tireSize, wheelType, spareTire,
-    floor, floorFraming, floorOverlay, floorInsulation, walls, ceiling, wallInsulation, ceilingInsulation, atpWheelWells, cabinets, blackoutCabinetDoors, useCustomCabinetColor, cabinetColor, toolBox, leftSide, rightSide,
+    floor, floorFraming, floorOverlay, floorInsulation, walls, ceiling, wallInsulation, ceilingInsulation, atpWheelWells, cabinets, blackoutCabinetDoors, atpCabinets, cabinetColor, toolBox, leftSide, rightSide,
     electrical, battery, lights, interiorLights, exteriorLights, ledRope, ventilation, climateControl, acPrep, receptacles,
     rampType, atpRamp, rearDoor, tieDowns, dRings, eTracks, jacks,
     waterPackage, bathroom, awning, sinkPackage,

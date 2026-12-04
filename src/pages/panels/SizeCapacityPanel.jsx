@@ -10,6 +10,7 @@ import {
   AXLE_CAPACITY_OPTIONS,
   INTERIOR_HEIGHT_OPTIONS,
 } from '../../constants/configData'
+import PopularHint from '../../components/PopularSection'
 import OptionSection from '../../components/OptionSection'
 import OptionPill from '../../components/OptionPill'
 import ToggleSwitch from '../../components/ToggleSwitch'
@@ -65,12 +66,11 @@ export default function SizeCapacityPanel({ activeSectionTitle }) {
     interiorHeightBadge = formattedPrice;
   }
 
-
   return (
     <>
       {/* WIDTH */}
       {show('WIDTH') && (
-        <OptionSection title="WIDTH">
+        <OptionSection title="WIDTH" popularOptions={WIDTH_OPTIONS}>
           <div className="flex flex-wrap gap-2">
             {WIDTH_OPTIONS.map((opt) => (
               <OptionPill
@@ -100,7 +100,7 @@ export default function SizeCapacityPanel({ activeSectionTitle }) {
 
       {/* LENGTH */}
       {show('LENGTH') && (
-        <OptionSection title="LENGTH (FT)">
+        <OptionSection title="LENGTH (FT)" popularOptions={lengthOptions}>
           <LengthSelector
             options={lengthOptions}
             value={length}
@@ -113,7 +113,7 @@ export default function SizeCapacityPanel({ activeSectionTitle }) {
 
       {/* FLOOR FRAMING */}
       {show('FLOOR FRAMING') && (
-        <OptionSection title="FLOOR FRAMING">
+        <OptionSection title="FLOOR FRAMING" popularOptions={FLOOR_FRAMING_OPTIONS}>
           <p className="text-gray-400 text-xs tracking-wider -mt-4">
             12&quot; on-center floor framing: stronger floor for heavy loads
           </p>
@@ -134,7 +134,7 @@ export default function SizeCapacityPanel({ activeSectionTitle }) {
 
       {/* INTERIOR HEIGHT */}
       {show('INTERIOR HEIGHT') && (
-        <OptionSection title="INTERIOR HEIGHT">
+        <OptionSection title="INTERIOR HEIGHT" popularOptions={INTERIOR_HEIGHT_OPTIONS}>
           <CarouselSlider
             options={INTERIOR_HEIGHT_OPTIONS}
             value={interiorHeight}
@@ -172,6 +172,7 @@ export default function SizeCapacityPanel({ activeSectionTitle }) {
           {(show('AXLE SUSPENSION') || !activeSectionTitle) && (
             <div>
               <h2 className="text-white font-medium text-[18px] lg:text-[20px] tracking-widest uppercase mb-2">AXLE SUSPENSION</h2>
+              <PopularHint options={AXLE_SUSPENSION_OPTIONS} className="mb-2" />
               <p className="text-gray-400 text-xs tracking-wider mb-6">
                 Torsion Required For Spread Axle
               </p>
@@ -206,6 +207,7 @@ export default function SizeCapacityPanel({ activeSectionTitle }) {
           {(show('AXLE COUNT') || !activeSectionTitle) && (
             <div>
               <h2 className="text-white font-medium text-[18px] lg:text-[20px] tracking-widest uppercase mb-2">AXLE COUNT</h2>
+              <PopularHint options={AXLE_COUNT_OPTIONS} className="mb-2" />
               <p className="text-gray-400 text-xs tracking-wider mb-6">
                 Tandem Axle default for builds under 34ft.
               </p>
@@ -248,6 +250,7 @@ export default function SizeCapacityPanel({ activeSectionTitle }) {
             <div className="contents">
             <div>
               <h2 className="text-white font-medium text-[18px] lg:text-[20px] tracking-widest uppercase mb-2">AXLE CAPACITY</h2>
+              <PopularHint options={AXLE_CAPACITY_OPTIONS} className="mb-2" />
               <p className="text-gray-400 text-xs tracking-wider mb-6">
                 6000lbs axle capacity for 26ft+.
               </p>

@@ -29,7 +29,7 @@ export const CONFIG_DEFAULTS = {
   sideDoorsType: 'flatpanel', driverSideDoor: 'none', passengerSideDoor: '36x72', sideDoorBarLock: false,
   floor: '34plywood', floorFraming: '16oc', floorOverlay: 'plywood', floorInsulation: null, walls: 'white_metal_walls',
   ceiling: 'white_metal_ceiling', wallInsulation: null, ceilingInsulation: null, atpWheelWells: false,
-  cabinets: ['frontbase36'], blackoutCabinetDoors: false, useCustomCabinetColor: false, cabinetColor: 'white', toolBox: 'none', leftSide: true, rightSide: true,
+  cabinets: ['frontbase36'], blackoutCabinetDoors: false, atpCabinets: false, cabinetColor: 'black', toolBox: 'none', leftSide: true, rightSide: true,
   electrical: 'none', battery: '12vbatterybox', lights: ['dome'],
   interiorLights: { '12vleddome': 1, '12vflatpanel': 0 }, exteriorLights: [],
   ledRope: false, ventilation: 'none', climateControl: 'none', acPrep: false,
@@ -304,17 +304,27 @@ export function getItemizedQuote(ctx) {
   }
 
   if (cabinets && cabinets.length > 0) {
+    const resolvedColorLabel = ctx.cabinetColor === 'exterior'
+      ? `Matching Exterior (${find(COLOR_OPTIONS, ctx.selectedColor)?.label || 'Black'})`
+      : (find(COLOR_OPTIONS, ctx.cabinetColor)?.label || 'Black');
     cabinets.forEach(id => {
       const c = find(CABINET_OPTIONS, id)
       if (c && !c.isStandard) {
         const subtext = ctx.blackoutCabinetDoors
           ? 'Blackout finish'
-          : ctx.useCustomCabinetColor
-          ? `Custom Color: ${find(COLOR_OPTIONS, ctx.cabinetColor)?.label || 'White'}`
-          : 'Standard ATP Diamond Plate finish';
+          : ctx.atpCabinets
+          ? 'ATP Diamond Plate finish'
+          : `Color: ${resolvedColorLabel}`;
         interiorItems.push({ label: c.label, price: c.price, subtext })
       }
     })
+    if (ctx.atpCabinets && !ctx.blackoutCabinetDoors) {
+      interiorItems.push({
+        label: 'DIAMOND PLATE (ATP) CABINETS',
+        price: 30 * (parseInt(ctx.length) || 0),
+        subtext: '+$30/LFT upgrade'
+      })
+    }
   }
 
   if (toolBox && toolBox !== 'none') {

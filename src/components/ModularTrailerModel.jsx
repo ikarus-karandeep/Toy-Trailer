@@ -149,36 +149,42 @@ const FRONT_STYLE_ADDON_MESH_MAP = {
         battery: 'ATP_Battery_Box(Flat_Front,_V-Nose,_Slant_V-Nose)',
         minisplit: 'Mini Split AC V-Nose',
         gfiReceptacle: '110V GFI Receptacle (20 AMP) V-Nose',
+        bathroom: 'Bathroom Cabin V-Nose',
     },
     vnose24: {
         stairs: 'Stair_(V-Nose)',
         battery: 'ATP_Battery_Box(Flat_Front,_V-Nose,_Slant_V-Nose)',
         minisplit: 'Mini Split AC V-Nose',
         gfiReceptacle: '110V GFI Receptacle (20 AMP) V-Nose',
+        bathroom: 'Bathroom Cabin V-Nose',
     },
     flatfront: {
         stairs: 'Stair_(Flat_Front)',
         battery: 'ATP_Battery_Box(Flat_Front,_V-Nose,_Slant_V-Nose)',
         minisplit: 'Mini Split AC Flat Front',
         gfiReceptacle: '110V GFI Receptacle (20 AMP) Flat Font',
+        bathroom: 'Bathroom Cabin Flat Front',
     },
     slantvnose: {
         stairs: 'Stair_(V-Nose)',
         battery: 'ATP_Battery_Box(Flat_Front,_V-Nose,_Slant_V-Nose)',
         minisplit: 'Mini Split AC Slant V-Nose',
         gfiReceptacle: '110V GFI Receptacle (20 AMP) Slant V-Nose',
+        bathroom: 'Bathroom Cabin Slant V-Nose',
     },
     extendedvnose: {
         stairs: 'Stair_(V-Nose)',
         battery: 'ATP_Battery_Box(Extended_V-Nose)',
         minisplit: 'Mini Split AC Extended V-Nose',
         gfiReceptacle: '110V GFI Receptacle (20 AMP) Extended V-Nose',
+        bathroom: 'Bathroom Cabin Extended V-Nose',
     },
     gooseneck: {
         stairs: 'Stair_(V-Nose)',
         battery: 'ATP_Battery_Box(Flat_Front,_V-Nose,_Slant_V-Nose)',
         minisplit: 'Mini Split AC Gooseneck 8_5×28',
         gfiReceptacle: '110V GFI Receptacle (20 AMP) Gooseneck',
+        bathroom: 'Bathroom Cabin Gooseneck',
     },
 }
 
@@ -221,8 +227,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
     const isShortTrailer = parseFloat(config.length) < 24;
     const isShortTrailerForDoors = parseFloat(config.length) <= 16;
-    const isShortTrailerForBathroom = parseFloat(config.length) < 28;
-    const effectiveBathroom = isShortTrailerForBathroom ? 'none' : (config.bathroom || 'none');
+    const effectiveBathroom = config.bathroom || 'none';
 
     let effectiveDriverDoor = isShortTrailerForDoors ? 'none' : (config.driverSideDoor || 'none')
     let effectivePassengerDoor = isShortTrailerForDoors ? 'none' : (config.passengerSideDoor || 'none')
@@ -1085,14 +1090,19 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                         child.name.toLowerCase().includes('countertop') ||
                         child.name.toLowerCase().includes('counter_top');
 
+                    const createBlackoutCabinetMat = () => {
+                        const blackDef = MATERIAL_DEFS_NORM.get('blackceremiccabinet') || MATERIAL_DEFS_NORM.get('blackceremic');
+                        const blackMat = blackDef ? applyMaterialDef(originalMat, blackDef, staticTextures) : originalMat.clone();
+                        blackMat.color.set('#2B2B2B');
+                        blackMat.roughness = 0.25;
+                        blackMat.metalness = 0.1;
+                        blackMat.needsUpdate = true;
+                        return blackMat;
+                    };
+
                     if (isCountertop) {
                         if (isCabinetBlackout) {
-                            const blackDef = MATERIAL_DEFS_NORM.get('blackceremiccabinet') || MATERIAL_DEFS_NORM.get('blackceremic');
-                            let blackMat = blackDef ? applyMaterialDef(originalMat, blackDef, staticTextures) : originalMat.clone();
-                            blackMat.color.set('#2B2B2B');
-                            blackMat.roughness = 0.25;
-                            blackMat.metalness = 0.1;
-                            blackMat.needsUpdate = true;
+                            const blackMat = createBlackoutCabinetMat();
                             if (isArray) child.material[i] = blackMat;
                             else child.material = blackMat;
                         } else {
@@ -1110,46 +1120,59 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                         return;
                     }
 
-                    // MAT_Cabinets: apply custom cabinetColor texture/tint when useCustomCabinetColor is true, else use ATP material
+                    // Helper for MAT_Cabinets & White_Ceremic cabinets:
+                    // Default is painted cabinetColor (defaults to black);
+                    // when atpCabinets is enabled, apply ATP Diamond Plate finish.
+                    const applyCabinetFinish = (baseMat) => {
+                        if (config.atpCabinets) {
+                            const atpDef = MATERIAL_DEFS_NORM.get('atpsilver') || MATERIAL_DEFS_NORM.get('matatp');
+                            let atpMat = atpDef ? applyMaterialDef(originalMat, atpDef, staticTextures) : originalMat.clone();
+                            if (normalMap) atpMat.normalMap = normalMap;
+                            atpMat.normalScale = new THREE.Vector2(1.0, -1.0);
+                            atpMat.metalness = 0.85;
+                            atpMat.roughness = 0.15;
+                            atpMat.color.set('#CBCBCB');
+                            atpMat = patchTriplanarMaterial(atpMat, 5.5);
+                            atpMat.needsUpdate = true;
+                            return atpMat;
+                        }
+                        const effectiveColorId = config.cabinetColor === 'exterior'
+                            ? (config.selectedColor || 'black')
+                            : (config.cabinetColor || 'black');
+                        const cabinetColorOpt = COLOR_OPTIONS.find(c => c.id === effectiveColorId);
+                        const cabinetHex = cabinetColorOpt ? cabinetColorOpt.color : '#1a1a1a';
+                        const isMatte = effectiveColorId === 'matteblack';
+                        let tintedMat = baseMat.clone();
+                        const cabinetTex = shellTextures[effectiveColorId];
+                        if (cabinetTex) {
+                            cabinetTex.colorSpace = THREE.SRGBColorSpace;
+                            cabinetTex.flipY = false;
+                            cabinetTex.wrapS = THREE.RepeatWrapping;
+                            cabinetTex.wrapT = THREE.RepeatWrapping;
+                            cabinetTex.needsUpdate = true;
+                            tintedMat.map = cabinetTex;
+                            tintedMat.color = new THREE.Color(0xffffff);
+                        } else {
+                            tintedMat.map = null;
+                            tintedMat.color.set(cabinetHex);
+                        }
+                        tintedMat.metalness = 0.0;
+                        tintedMat.normalMap = simpleNoise;
+                        tintedMat.normalScale = new THREE.Vector2(0.07, 0.07);
+                        tintedMat.roughness = isMatte ? 0.85 : 0.05;
+                        tintedMat = patchTriplanarMaterial(tintedMat, 0.06);
+                        tintedMat.needsUpdate = true;
+                        return tintedMat;
+                    };
+
                     const isCabinetMeshOrScene = isCabinetsScene || child.name.toLowerCase().includes('cabinet');
                     if (mappedName === 'matcabinets' || (isCabinetMeshOrScene && normOrig === 'matcabinets')) {
-                        if (isCabinetMeshOrScene && !isCabinetBlackout) {
-                            if (config.useCustomCabinetColor) {
-                                const cabinetColorOpt = COLOR_OPTIONS.find(c => c.id === (config.cabinetColor || 'white'));
-                                const cabinetHex = cabinetColorOpt ? cabinetColorOpt.color : '#ffffff';
-                                const tintedMat = originalMat.clone();
-                                const cabinetTex = shellTextures[config.cabinetColor || 'white'];
-                                if (cabinetTex) {
-                                    cabinetTex.colorSpace = THREE.SRGBColorSpace;
-                                    tintedMat.map = cabinetTex;
-                                    tintedMat.color.set('#FFFFFF');
-                                } else {
-                                    tintedMat.map = null;
-                                    tintedMat.color.set(cabinetHex);
-                                }
-                                if (config.cabinetColor === 'matteblack') {
-                                    tintedMat.roughness = 0.85;
-                                    tintedMat.metalness = 0.0;
-                                } else {
-                                    tintedMat.roughness = 0.25;
-                                    tintedMat.metalness = 0.1;
-                                }
-                                tintedMat.needsUpdate = true;
-                                if (isArray) child.material[i] = tintedMat;
-                                else child.material = tintedMat;
-                            } else {
-                                const atpDef = MATERIAL_DEFS_NORM.get('atpsilver') || MATERIAL_DEFS_NORM.get('matatp');
-                                let atpMat = atpDef ? applyMaterialDef(originalMat, atpDef, staticTextures) : originalMat.clone();
-                                if (normalMap) atpMat.normalMap = normalMap;
-                                atpMat.normalScale = new THREE.Vector2(1.0, -1.0);
-                                atpMat.metalness = 0.85;
-                                atpMat.roughness = 0.15;
-                                atpMat.color.set('#CBCBCB');
-                                atpMat = patchTriplanarMaterial(atpMat, 5.5);
-                                atpMat.needsUpdate = true;
-                                if (isArray) child.material[i] = atpMat;
-                                else child.material = atpMat;
-                            }
+                        if (isCabinetMeshOrScene) {
+                            const finishMat = isCabinetBlackout
+                                ? createBlackoutCabinetMat()
+                                : applyCabinetFinish(originalMat);
+                            if (isArray) child.material[i] = finishMat;
+                            else child.material = finishMat;
                         } else {
                             if (isArray) child.material[i] = originalMat;
                             else child.material = originalMat;
@@ -1207,39 +1230,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     
                     // Tint White_Ceremic cabinets by user's chosen cabinetColor or apply ATP material
                     if (isCabinetMeshOrScene && !isCabinetBlackout && (mappedName === 'whiteceremiccabinet' || mappedName === 'whiteceremic')) {
-                        if (config.useCustomCabinetColor) {
-                            const cabinetColorOpt = COLOR_OPTIONS.find(c => c.id === (config.cabinetColor || 'white'));
-                            const cabinetHex = cabinetColorOpt ? cabinetColorOpt.color : '#ffffff';
-                            next = next.clone();
-                            const cabinetTex = shellTextures[config.cabinetColor || 'white'];
-                            if (cabinetTex) {
-                                cabinetTex.colorSpace = THREE.SRGBColorSpace;
-                                next.map = cabinetTex;
-                                next.color.set('#FFFFFF');
-                            } else {
-                                next.map = null;
-                                next.color.set(cabinetHex);
-                            }
-                            if (config.cabinetColor === 'matteblack') {
-                                next.roughness = 0.85;
-                                next.metalness = 0.0;
-                            } else {
-                                next.roughness = 0.25;
-                                next.metalness = 0.1;
-                            }
-                            next.needsUpdate = true;
-                        } else {
-                            const atpDef = MATERIAL_DEFS_NORM.get('atpsilver') || MATERIAL_DEFS_NORM.get('matatp');
-                            let atpMat = atpDef ? applyMaterialDef(originalMat, atpDef, staticTextures) : originalMat.clone();
-                            if (normalMap) atpMat.normalMap = normalMap;
-                            atpMat.normalScale = new THREE.Vector2(1.0, -1.0);
-                            atpMat.metalness = 0.85;
-                            atpMat.roughness = 0.15;
-                            atpMat.color.set('#CBCBCB');
-                            atpMat = patchTriplanarMaterial(atpMat, 5.5);
-                            atpMat.needsUpdate = true;
-                            next = atpMat;
-                        }
+                        next = applyCabinetFinish(next);
                     }
 
                     // Scale the cabinet wood texture so the grain isn't stretched
@@ -1295,7 +1286,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         })
         invalidate()
     }, [
-        config.frontStyle, config.atpRamp, config.floorOverlay, staticTextures, shellTextures, isBlackout, config.blackoutCabinetDoors, config.useCustomCabinetColor, config.cabinetColor,
+        config.frontStyle, config.atpRamp, config.floorOverlay, staticTextures, shellTextures, simpleNoise, isBlackout, config.blackoutCabinetDoors, config.atpCabinets, config.cabinetColor, config.selectedColor,
         base, baseMeshes, frontStyle, rearDoors, sideDoors, extFinish,
         tongue, cabinetsGLB, awning, bathroom, spoiler, gullwingDoor,
         escapeDoorScene, concessionDoorScene, sinkScene, windowsScene, axleConfig, axle, wheels, addons, cargo,
@@ -1992,34 +1983,12 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
         BlenderNodes.switchMeshes(cabinetsGLB, activeCabinetMeshes)
 
-        // ── Bathroom GLB: Sink Area conditional visibility ─────────────────────
-        // Sink Area requires all 3: bathroom selected + no generator box + v-nose (not flat front)
-        const showSink = Boolean(effectiveBathroom !== 'none')
-            && (!config.generatorBox || config.generatorBox === 'none')
-            && config.frontStyle !== 'flatfront'
-            && !hasCabinet
-
+        // ── Bathroom GLB: front-style / gooseneck cabin selection ───────────────
         const activeBathroomMeshes = []
-        let targetSubstring = '';
-        if (effectiveBathroom === 'half') targetSubstring = 'half';
-        else if (effectiveBathroom === '34x34') targetSubstring = '34x34';
-        else if (effectiveBathroom === '36x36') targetSubstring = '36x36';
-        else if (effectiveBathroom === 'full') targetSubstring = '34x34'; // legacy fallback
-
-        if (bathroom && targetSubstring) {
-            bathroom.traverse(child => {
-                if (child.isMesh && child.name.toLowerCase().includes(targetSubstring)) {
-                    activeBathroomMeshes.push(child.name);
-                }
-            });
-        }
-        
-        if (activeBathroomMeshes.length === 0 && effectiveBathroom !== 'none') {
-            activeBathroomMeshes.push('Bathroom'); // Last resort fallback
+        if (effectiveBathroom !== 'none') {
+            activeBathroomMeshes.push(frontStyleAddon?.bathroom || 'Bathroom Cabin V-Nose')
         }
 
-        if (showSink) activeBathroomMeshes.push('Sink_Area', 'Sink Area')
-        
         BlenderNodes.switchMeshes(bathroom, activeBathroomMeshes)
 
         // ── Cargo & Tie-Downs: Node Graph ──────────────────────────────────────
@@ -2765,7 +2734,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                         geometry: child.geometry, store: store.current,
                         userData: child.userData || {},
                         uuid: child.uuid, meshName: child.name || child.uuid,
-                        widthFt: nw, lengthFt: nl, heightFt: nh, awningFt: scene === awning ? na : 18,
+                        widthFt: nw, lengthFt: scene === bathroom ? 32 : nl, heightFt: nh, awningFt: scene === awning ? na : 18,
                         globalZCenter, globalXMin, globalXMax,
                         we, ie, narrowTrackOffset
                     })

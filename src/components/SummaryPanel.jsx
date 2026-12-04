@@ -284,14 +284,25 @@ export default function SummaryPanel() {
             const isVNose = ctx.frontStyle && ctx.frontStyle !== 'flatfront';
             if (!isVNose) price = 0;
           }
+          const resolvedColorLabel = ctx.cabinetColor === 'exterior'
+            ? `Matching Exterior (${find(COLOR_OPTIONS, ctx.selectedColor)?.label || 'Black'})`
+            : (find(COLOR_OPTIONS, ctx.cabinetColor)?.label || 'Black');
           const subtext = ctx.blackoutCabinetDoors
             ? 'Blackout finish'
-            : ctx.useCustomCabinetColor
-            ? `Custom Color: ${find(COLOR_OPTIONS, ctx.cabinetColor)?.label || 'White'}`
-            : 'Standard ATP Diamond Plate finish';
+            : ctx.atpCabinets
+            ? 'ATP Diamond Plate finish'
+            : `Color: ${resolvedColorLabel}`;
           items.push({ label: o.label, price, subtext, onRemove: () => toggleCabinet(id) });
         }
       })
+      if (ctx.atpCabinets && !ctx.blackoutCabinetDoors && cabinets.length > 0) {
+        items.push({
+          label: 'DIAMOND PLATE (ATP) CABINETS',
+          price: 30 * (parseInt(ctx.length) || 0),
+          subtext: '+$30/LFT upgrade',
+          onRemove: () => ctx.setAtpCabinets(false),
+        });
+      }
       const tb = find(TOOL_BOX_OPTIONS, toolBox); if (tb && tb.id !== 'none') items.push({ label: `TOOL BOX: ${tb.label}`, price: tb.price })
       // Spare Tire / Recessed Tire Box
       if (spareTire) {

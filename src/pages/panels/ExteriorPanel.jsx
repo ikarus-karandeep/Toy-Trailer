@@ -17,6 +17,7 @@ import {
   AWNING_OPTIONS,
   LADDER_RACK_OPTIONS,
 } from '../../constants/configData'
+import PopularHint from '../../components/PopularSection'
 import OptionSection from '../../components/OptionSection'
 import OptionPill from '../../components/OptionPill'
 import ColorSwatch from '../../components/ColorSwatch'
@@ -90,10 +91,38 @@ export default function ExteriorPanel({ activeSectionTitle }) {
     return activeSectionTitle === title
   }
 
+  const handleToggleExteriorFinish = (opt) => {
+    if (opt.disabled) return
+    if (exteriorFinish === opt.id) {
+      setExteriorFinish(null)
+    } else {
+      setExteriorFinish(opt.id)
+      if (opt.id === 'blackout') {
+        setProtectionType('atp')
+      }
+    }
+  }
+
+  const handleToggleRearSpoiler = (val) => {
+    setExteriorAccessories(val ? 'rearwingspoiler' : null)
+    if (val) {
+      setFocusedCamera("Rear Spoiler Wing w_ Angled Lights Camera")
+    }
+  }
+
+  const handleSelectFrontStyle = (id) => {
+    setFrontStyle(id)
+    if (id === 'extendedvnose') {
+      setFocusedCamera("Sidewind(Extended V - Nose) Camera.001")
+    } else {
+      setFocusedCamera("Front Style Camera")
+    }
+  }
+
   return (
     <div className="contents">
       {show('EXTERIOR FINISH') && (
-  <OptionSection title="EXTERIOR FINISH">
+  <OptionSection title="EXTERIOR FINISH" popularOptions={EXTERIOR_FINISH_OPTIONS}>
 
     <div className="bg-[#1a1a1a] rounded-3xl border border-[#2a2a2a] p-4 lg:p-5">
       <div className="flex flex-wrap gap-2">
@@ -105,18 +134,7 @@ export default function ExteriorPanel({ activeSectionTitle }) {
             isStandard={opt.isStandard}
             isSelected={exteriorFinish === opt.id}
             isLocked={!!opt.disabled}
-            onClick={() => {
-              if (opt.disabled) return;
-              if (exteriorFinish === opt.id) {
-                setExteriorFinish(null)
-              } else {
-                setExteriorFinish(opt.id)
-                if (opt.id === 'blackout') {
-                  // setSelectedColor('black')
-                  setProtectionType('atp')
-                }
-              }
-            }}
+            onClick={() => handleToggleExteriorFinish(opt)}
             packageBadge={getBadge(opt.id)}
           />
         ))}
@@ -198,18 +216,13 @@ export default function ExteriorPanel({ activeSectionTitle }) {
 )}
 
       {show('EXTERIOR ACCESSORIES') && (
-        <OptionSection title="EXTERIOR ACCESSORIES">
+        <OptionSection title="EXTERIOR ACCESSORIES" popularOptions={EXTERIOR_ACCESSORIES_OPTIONS}>
           <ToggleSwitch
             label="REAR SPOILER WING W/ (2) RACING LIGHTS (STANDALONE)"
             subtext="Rear wing w/ 2 racing lights — available separately on any build"
             price={540}
             checked={exteriorAccessories === 'rearwingspoiler'}
-            onChange={(val) => {
-              setExteriorAccessories(val ? 'rearwingspoiler' : null);
-              if (val) {
-                setFocusedCamera("Rear Spoiler Wing w_ Angled Lights Camera");
-              }
-            }}
+            onChange={handleToggleRearSpoiler}
           />
         </OptionSection>
       )}
@@ -278,7 +291,7 @@ export default function ExteriorPanel({ activeSectionTitle }) {
       )}
 
       {show('FRONT STYLE') && (
-        <OptionSection title="FRONT STYLE">
+        <OptionSection title="FRONT STYLE" popularOptions={FRONT_STYLE_OPTIONS}>
           <p className="text-gray-400 text-xs mb-3">V-nose adds 3ft of nose storage</p>
           <div className="flex flex-wrap gap-2">
             {FRONT_STYLE_OPTIONS.map((opt) => (
@@ -289,14 +302,7 @@ export default function ExteriorPanel({ activeSectionTitle }) {
                 isStandard={opt.isStandard}
                 isSelected={frontStyle === opt.id}
                 isLocked={width === '8.5ftgn'}
-                onClick={() => {
-                  setFrontStyle(opt.id)
-                  if (opt.id === 'extendedvnose') {
-                    setFocusedCamera("Sidewind(Extended V - Nose) Camera.001")
-                  } else {
-                    setFocusedCamera("Front Style Camera")
-                  }
-                }}
+                onClick={() => handleSelectFrontStyle(opt.id)}
               />
             ))}
           </div>
@@ -319,6 +325,7 @@ export default function ExteriorPanel({ activeSectionTitle }) {
     {(show('ROOF BUILD') || !activeSectionTitle) && (
       <div>
         <h2 className="text-white font-medium text-[13px] md:text-[18px] lg:text-[20px] tracking-widest uppercase mb-2">ROOF BUILD</h2>
+        <PopularHint options={ROOF_BUILD_OPTIONS} className="mb-2" />
         <p className="text-gray-400 text-xs tracking-wider mb-6">
           Seamless Aluminum Roof available on 8.5x14-28ft
         </p>
@@ -340,7 +347,7 @@ export default function ExteriorPanel({ activeSectionTitle }) {
 )}
 
       {show('LADDER RACKS') && (
-        <OptionSection title="LADDER RACKS">
+        <OptionSection title="LADDER RACKS" popularOptions={LADDER_RACK_OPTIONS}>
           <div className="flex flex-col gap-2">
             {LADDER_RACK_OPTIONS.map((opt) => {
               const isSelected = ladderRacks === opt.id || (opt.id === 'standard' && ladderRacks === true)
@@ -507,6 +514,7 @@ export default function ExteriorPanel({ activeSectionTitle }) {
     {/* WHEEL TYPE */}
     <div>
       <h4 className="text-white text-[11px] md:text-sm font-semibold uppercase tracking-wider mb-3">Wheel Type</h4>
+      <PopularHint options={WHEEL_TYPE_OPTIONS} className="mb-2" />
       <div className="flex flex-wrap gap-2">
         {WHEEL_TYPE_OPTIONS.map((opt) => (
           <OptionPill

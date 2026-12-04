@@ -12,9 +12,11 @@ import {
   D_RINGS_OPTIONS,
   ADDITIONAL_D_RINGS_OPTIONS,
   E_TRACKS_OPTIONS,
+  ELECTRIC_JACK_OPTIONS,
   JACKS_OPTIONS,
-  STABILIZER_OPTIONS
+  STABILIZER_OPTIONS,
 } from '../../constants/configData'
+import PopularHint from '../../components/PopularSection'
 import OptionSection from '../../components/OptionSection'
 import OptionPill from '../../components/OptionPill'
 import ToggleSwitch from '../../components/ToggleSwitch'
@@ -68,6 +70,17 @@ export default function LoadingPanel({ activeSectionTitle }) {
     setter(prev => ({ ...prev, [key]: Math.max(0, val) }))
   }
 
+  const handleSetETrackQty = (optId, nextQty) => {
+    const clamped = Math.min(2, Math.max(0, nextQty))
+    updateQuantity(setETracks, optId, clamped)
+    if (clamped === 0 && tieDowns.includes(optId)) toggleTieDown(optId)
+    if (clamped > 0 && !tieDowns.includes(optId)) toggleTieDown(optId)
+    if (clamped > 0) {
+      if (optId === 'wall') setFocusedCamera("Wall E-Track Camera")
+      else if (optId === 'floor') setFocusedCamera("Floor E-Track Camera")
+    }
+  }
+
   const isGooseneck = width === '8.5ftgn' || (frontStyle && frontStyle.toLowerCase().includes('gooseneck'))
   const isExtendedVNose = frontStyle === 'extendedvnose'
   const isElectricSelected = jacks.includes('5000relectric')
@@ -118,7 +131,7 @@ export default function LoadingPanel({ activeSectionTitle }) {
     <>
       {show('REAR ENTRANCE') && (
         <div className="contents">
-        <OptionSection title="REAR ENTRANCE">
+        <OptionSection title="REAR ENTRANCE" popularOptions={REAR_ENTRANCE_OPTIONS}>
           <p className="text-gray-400 text-xs tracking-wider mb-4 -mt-3">Rear Doors replace ramp and removes beavertail (on 8.5ft wide)</p>
           <div className="flex flex-col gap-2">
             {REAR_ENTRANCE_OPTIONS.map((opt) => (
@@ -405,6 +418,7 @@ export default function LoadingPanel({ activeSectionTitle }) {
 
           <div>
             <h4 className="text-white text-sm font-semibold uppercase tracking-wider mb-1">E-TRACKS</h4>
+            <PopularHint options={E_TRACKS_OPTIONS} className="mb-2" />
             <p className="text-gray-400 text-xs tracking-wider mb-3">We collect your desired height / width in production or directly.</p>
             <div className="flex flex-col gap-2">
               {E_TRACKS_OPTIONS.map((opt) => {
@@ -422,26 +436,10 @@ export default function LoadingPanel({ activeSectionTitle }) {
                     isSelected={isSel}
                     quantity={qty > 0 ? qty : undefined}
                     maxQuantity={2}
-                    onQuantityChange={(val) => {
-                      const clamped = Math.min(2, Math.max(0, val))
-                      updateQuantity(setETracks, opt.id, clamped)
-                      if (clamped === 0 && tieDowns.includes(opt.id)) toggleTieDown(opt.id)
-                      if (clamped > 0 && !tieDowns.includes(opt.id)) toggleTieDown(opt.id)
-                      if (clamped > 0) {
-                        if (opt.id === 'wall') setFocusedCamera("Wall E-Track Camera")
-                        else if (opt.id === 'floor') setFocusedCamera("Floor E-Track Camera")
-                      }
-                    }}
+                    onQuantityChange={(val) => handleSetETrackQty(opt.id, val)}
                     onClick={() => {
                       const isCurrentlyActive = qty > 0 || tieDowns.includes(opt.id)
-                      const newValue = isCurrentlyActive ? 0 : 1
-                      updateQuantity(setETracks, opt.id, newValue)
-                      if (newValue === 0 && tieDowns.includes(opt.id)) toggleTieDown(opt.id)
-                      if (newValue > 0 && !tieDowns.includes(opt.id)) toggleTieDown(opt.id)
-                      if (newValue > 0) {
-                        if (opt.id === 'wall') setFocusedCamera("Wall E-Track Camera")
-                        else if (opt.id === 'floor') setFocusedCamera("Floor E-Track Camera")
-                      }
+                      handleSetETrackQty(opt.id, isCurrentlyActive ? 0 : 1)
                     }}
                     packageBadge={getBadge(opt.id)}
                   />
@@ -455,7 +453,7 @@ export default function LoadingPanel({ activeSectionTitle }) {
 
       {show('ELECTRIC TONGUE JACK') && (
         <div className="contents">
-        <OptionSection title="ELECTRIC TONGUE JACK">
+        <OptionSection title="ELECTRIC TONGUE JACK" popularOptions={ELECTRIC_JACK_OPTIONS}>
           <ToggleSwitch
             label="5000lb Electric Tongue Jack w/ Deep Cycle Battery"
             // subtext="Includes deep-cycle battery"
@@ -471,7 +469,7 @@ export default function LoadingPanel({ activeSectionTitle }) {
 
       {show('STABILIZERS') && (
         <div className="contents">
-        <OptionSection title="STABILIZERS">
+        <OptionSection title="STABILIZERS" popularOptions={STABILIZER_OPTIONS}>
           <div className="flex flex-col gap-4">
             {/* Fold Down Stabilizers Group */}
             <div className="flex flex-col bg-[#282828] rounded-2xl md:rounded-3xl border border-[#5C5C5C] p-1.5 gap-1.5">

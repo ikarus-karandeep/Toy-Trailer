@@ -18,8 +18,9 @@ import {
   TOOL_BOX_OPTIONS,
   ROOFTOP_AC_OPTIONS,
   MINI_SPLIT_OPTIONS,
-  COLOR_OPTIONS
+  COLOR_OPTIONS,
 } from '../../constants/configData'
+import PopularHint from '../../components/PopularSection'
 import OptionSection from '../../components/OptionSection'
 import OptionPill from '../../components/OptionPill'
 import DetailedOptionCard from '../../components/DetailedOptionCard'
@@ -34,7 +35,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
     ceiling, setCeiling,
     cabinets, toggleCabinet, setCabinetsRaw,
     blackoutCabinetDoors, setBlackoutCabinetDoors,
-    useCustomCabinetColor, setUseCustomCabinetColor,
+    atpCabinets, setAtpCabinets,
     cabinetColor, setCabinetColor,
     toolBox, setToolBox,
     climateControl, setClimateControl,
@@ -138,6 +139,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
         <OptionSection title="FLOOR">
           <div className="mb-6">
             <h4 className="text-white text-sm font-semibold uppercase tracking-wider mb-1">MATERIAL</h4>
+            <PopularHint options={FLOOR_MATERIAL_OPTIONS} className="mb-2" />
             <p className="text-gray-400 text-xs tracking-wider mb-4">Choose double ply wood for extra structural rigidity</p>
             <div className="flex flex-wrap gap-2">
               {FLOOR_MATERIAL_OPTIONS.map((opt) => (
@@ -155,6 +157,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
           <p className='border-t border-[#5D5E60]'></p>
           <div className="mb-6">
             <h4 className="text-white text-sm font-semibold uppercase tracking-wider mb-3">FLOOR OVERLAY</h4>
+            <PopularHint options={FLOOR_OVERLAY_OPTIONS} className="mb-2 -mt-1" />
             <div className="flex flex-wrap gap-2">
               {FLOOR_OVERLAY_OPTIONS.map((opt) => (
                 <OptionPill
@@ -182,7 +185,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
       )}
 
       {show('FLOOR INSULATION') && (
-        <OptionSection title="FLOOR INSULATION">
+        <OptionSection title="FLOOR INSULATION" popularOptions={FLOOR_INSULATION_OPTIONS}>
           <div className="flex flex-wrap gap-2">
             {FLOOR_INSULATION_OPTIONS.map((opt) => (
               <OptionPill
@@ -198,9 +201,10 @@ export default function InteriorPanel({ activeSectionTitle }) {
       )}
 
       {show('WALLS') && (
-        <OptionSection title="WALLS">
+        <OptionSection title="WALLS" popularOptions={WALL_MATERIAL_OPTIONS}>
           <div className="mb-4">
             <h4 className="text-white text-sm font-semibold uppercase tracking-wider mb-1">MATERIAL</h4>
+            <PopularHint options={FLOOR_MATERIAL_OPTIONS} className="mb-2" />
             <p className="text-gray-400 text-xs tracking-wider mb-4">White Metal Walls w/ Clean, Durable, Washable Liners</p>
             <div className="flex flex-wrap gap-2">
               {WALL_MATERIAL_OPTIONS.map((opt) => (
@@ -219,7 +223,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
       )}
 
       {show('WALL INSULATION') && (
-        <OptionSection title="WALL INSULATION">
+        <OptionSection title="WALL INSULATION" popularOptions={WALL_INSULATION_OPTIONS}>
           <div className="flex flex-wrap gap-2">
             {WALL_INSULATION_OPTIONS.map((opt) => (
               <OptionPill
@@ -238,6 +242,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
         <OptionSection title="CEILING">
           <div className="mb-4">
             <h4 className="text-white text-sm font-semibold uppercase tracking-wider mb-3">MATERIAL</h4>
+            <PopularHint options={CEILING_MATERIAL_OPTIONS} className="mb-2 -mt-1" />
             <div className="flex flex-col gap-2">
               {CEILING_MATERIAL_OPTIONS.map((opt) => (
                 <OptionPill
@@ -254,6 +259,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
           <p className='border-t border-[#5D5E60]'></p>
           <div>
             <h4 className="text-white text-sm font-semibold uppercase tracking-wider mb-1">CEILING INSULATION</h4>
+            <PopularHint options={CEILING_INSULATION_OPTIONS} className="mb-2" />
             <p className="text-gray-400 text-xs tracking-wider mb-4">Thermal + Acoustic Ceiling Insulation. Pairs with AC</p>
             <div className="flex flex-wrap gap-2">
               {CEILING_INSULATION_OPTIONS.map((opt) => (
@@ -271,7 +277,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
       )}
 
       {show('CABINETS') && (
-        <OptionSection title="CABINETS">
+        <OptionSection title="CABINETS" popularOptions={[BASE_CABINET_OPTIONS, OVERHEAD_CABINET_OPTIONS]}>
           <div className="mb-4">
             <h4 className="text-white text-sm font-semibold uppercase tracking-wider mb-1">BASE CABINETS</h4>
             <p className="text-gray-400 text-xs tracking-wider mb-4">ATP Diamond Plate Finish. Countertop Included.</p>
@@ -380,23 +386,24 @@ export default function InteriorPanel({ activeSectionTitle }) {
           {!blackoutCabinetDoors && (
             <div className="space-y-3">
               <ToggleSwitch
-                label="Use Custom Colors"
-                subtext="Enable to select custom colors, or use standard ATP diamond plate finish"
-                checked={useCustomCabinetColor}
+                label="Diamond Plate (ATP) Cabinets"
+                subtext="Upgrade cabinets from painted finish to ATP diamond plate"
+                price="30/LFT"
+                checked={atpCabinets}
                 onChange={(val) => {
-                  setUseCustomCabinetColor(val);
+                  setAtpCabinets(val);
                   setFocusedCamera("Front_Cabinets_Camera");
                 }}
               />
 
-              {useCustomCabinetColor && (
-                <div className="bg-[#1a1a1a] rounded-2xl border border-[#2a2a2a] p-4">
-                  <div className="flex justify-center mb-4">
-                    <span className="border border-gray-500 rounded-full px-5 py-1.5 text-gray-300 text-[11px] font-medium tracking-widest uppercase">
+              {!atpCabinets && (
+                <div className="bg-[#1a1a1a] rounded-3xl border border-[#2a2a2a] p-4 lg:p-6">
+                  <div className="flex justify-center mb-6">
+                    <span className="border border-gray-500 rounded-full px-6 py-2 text-gray-300 text-xs tracking-widest uppercase">
                       Cabinet Colors
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 gap-3 sm:gap-4">
                     {COLOR_OPTIONS.map((opt) => (
                       <ColorSwatch
                         key={opt.id}
@@ -404,7 +411,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
                         label={opt.label}
                         color={opt.color}
                         image={opt.image}
-                        isSelected={(cabinetColor || 'white') === opt.id}
+                        isSelected={(cabinetColor || 'black') === opt.id}
                         onClick={() => {
                           setCabinetColor(opt.id);
                           setFocusedCamera("Front_Cabinets_Camera");
