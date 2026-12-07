@@ -99,7 +99,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
 
   // Interior
   const [floor, setFloor] = useState(ic.floor ?? '34plywood')
-  const [floorFraming, setFloorFraming] = useState(ic.floorFraming ?? false)
+  const [floorFraming, setFloorFraming] = useState(ic.floorFraming ?? '16oc')
   const [floorOverlay, setFloorOverlay] = useState(ic.floorOverlay && ic.floorOverlay !== 'atp' && ic.floorOverlay !== 'tile' ? ic.floorOverlay : 'plywood')
   const [floorInsulation, setFloorInsulation] = useState(ic.floorInsulation ?? null)
   const [walls, setWalls] = useState(ic.walls ?? '38plywood')
@@ -109,7 +109,21 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
   const [wallInsulation, setWallInsulation] = useState(ic.wallInsulation ?? null)
   const [ceilingInsulation, setCeilingInsulation] = useState(ic.ceilingInsulation ?? null)
   const [atpWheelWells, setAtpWheelWells] = useState(ic.atpWheelWells ?? false)
-  const [cabinets, setCabinetsRaw] = useState(ic.cabinets ?? ['frontbase36'])
+  const [cabinets, setCabinetsRaw] = useState(() => {
+    const initLen = parseFloat(ic.length ?? '32')
+    const initCabs = ic.cabinets ?? ['frontbase36']
+    if (initLen < 20) return initCabs.filter(c => c !== 'frontbase36' && c !== 'frontoverhead16')
+    return initCabs
+  })
+  const prevFrontCabinetsRef = useRef((() => {
+    const initLen = parseFloat(ic.length ?? '32')
+    const initCabs = ic.cabinets ?? ['frontbase36']
+    if (initLen < 20) {
+      const removed = initCabs.filter(c => c === 'frontbase36' || c === 'frontoverhead16')
+      return removed.length > 0 ? removed : null
+    }
+    return null
+  })())
   const [blackoutCabinetDoors, setBlackoutCabinetDoors] = useState(ic.blackoutCabinetDoors ?? false)
   const [atpCabinets, setAtpCabinets] = useState(ic.atpCabinets ?? false)
   const [cabinetColor, setCabinetColor] = useState(ic.cabinetColor ?? 'black')
@@ -161,7 +175,16 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
 
   // Add-Ons
   const [waterPackage, setWaterPackage] = useState(ic.waterPackage ?? 'largewater')
-  const [bathroom, setBathroom] = useState(ic.bathroom ?? '36x36')
+  const [bathroom, setBathroom] = useState(() => {
+    const initLen = parseFloat(ic.length ?? '32')
+    if (initLen <= 22) return null
+    return ic.bathroom ?? '36x36'
+  })
+  const prevBathroomRef = useRef((() => {
+    const initLen = parseFloat(ic.length ?? '32')
+    if (initLen <= 22) return ic.bathroom ?? '36x36'
+    return null
+  })())
   const [awning, setAwningRaw] = useState(ic.awning ?? [])
   const [sinkPackage, setSinkPackage] = useState(ic.sinkPackage ?? null)
 
@@ -209,12 +232,12 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     if (!length || !awning || awning.length === 0) return;
     const trailerLen = parseInt(length);
     const currentAwning = parseInt(awning[0]);
-    
-    const isInvalid = currentAwning > trailerLen || 
-                      (currentAwning >= 24 && trailerLen < 32) || 
-                      (currentAwning >= 18 && currentAwning <= 22 && trailerLen <= 28) ||
-                      (currentAwning === 16 && trailerLen <= 26);
-                      
+
+    const isInvalid = currentAwning > trailerLen ||
+      (currentAwning >= 24 && trailerLen < 32) ||
+      (currentAwning >= 18 && currentAwning <= 22 && trailerLen <= 28) ||
+      (currentAwning === 16 && trailerLen <= 26);
+
     if (isInvalid) {
       const validOptions = [8, 10, 12, 14, 16, 18, 20, 22, 24].filter(v => {
         if (v >= 24 && trailerLen < 32) return false;
@@ -250,7 +273,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
   useEffect(() => {
     const hasPassengerDoor = (passengerSideDoor && passengerSideDoor !== 'none');
     const hasDriverSideConflict = (driverSideDoor && driverSideDoor !== 'none');
-    
+
     if (hasPassengerDoor && cabinets.includes('fullheight')) {
       setCabinetsRaw(prev => prev.filter(c => c !== 'fullheight'));
     }
@@ -347,6 +370,37 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     }
   }, [length, driverSideDoor, passengerSideDoor]);
 
+  // Bathrooms are disabled on trailers 22ft length and under;
+  // remember previously active bathroom so it restores when length goes > 22ft.
+  useEffect(() => {
+    if (parseFloat(length) <= 22) {
+      if (bathroom) {
+        prevBathroomRef.current = bathroom;
+        setBathroom(null);
+      }
+    } else if (prevBathroomRef.current) {
+      const saved = prevBathroomRef.current;
+      prevBathroomRef.current = null;
+      setBathroom(saved);
+    }
+  }, [length, bathroom]);
+
+  // Front cabinets require a minimum length of 20ft;
+  // remember previously active front cabinets so they restore when length >= 20ft.
+  useEffect(() => {
+    if (parseFloat(length) < 20) {
+      const frontCabs = cabinets.filter(c => c === 'frontbase36' || c === 'frontoverhead16');
+      if (frontCabs.length > 0) {
+        prevFrontCabinetsRef.current = frontCabs;
+        setCabinetsRaw(cabinets.filter(c => c !== 'frontbase36' && c !== 'frontoverhead16'));
+      }
+    } else if (prevFrontCabinetsRef.current) {
+      const saved = prevFrontCabinetsRef.current;
+      prevFrontCabinetsRef.current = null;
+      setCabinetsRaw(curr => [...new Set([...curr, ...saved])]);
+    }
+  }, [length, cabinets]);
+
   const [visitedTabs, setVisitedTabs] = useState(new Set(['SIZE & CAPACITY']))
   const markTabVisited = useCallback((tab) => setVisitedTabs(prev => new Set([...prev, tab])), [])
   const completionPercent = useMemo(() => Math.round((visitedTabs.size / 6) * 100), [visitedTabs])
@@ -367,11 +421,11 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
 
   const totalPrice = pricing.totalPrice
 
-  const toggleLight   = useCallback(makeToggle(setLightsRaw),   [])
+  const toggleLight = useCallback(makeToggle(setLightsRaw), [])
   const toggleTieDown = useCallback(makeToggle(setTieDownsRaw), [])
-  const toggleJack    = useCallback(makeToggle(setJacksRaw),    [])
+  const toggleJack = useCallback(makeToggle(setJacksRaw), [])
   const toggleCabinet = useCallback(makeToggle(setCabinetsRaw), [])
-  const toggleAwning  = useCallback(makeToggle(setAwningRaw),   [])
+  const toggleAwning = useCallback(makeToggle(setAwningRaw), [])
 
   const togglePitPack = useCallback(() => {
     const newValue = !pitPack
@@ -448,7 +502,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     setWheelType(pkgConfig.wheelType ?? 'standardsilver');
     setAngledLights(pkgConfig.angledLights ?? false);
     setExteriorFinish(pkgConfig.exteriorFinish ?? null);
-    
+
     // if (pkgConfig.exteriorFinish === 'blackout') {
     //   setSelectedColor('black');
     // } else {

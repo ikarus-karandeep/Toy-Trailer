@@ -90,6 +90,7 @@ export default function AddOnsPanel({ activeSectionTitle }) {
   }
 
   const handleBathroom = (id) => {
+    if (parseFloat(length) <= 22) return;
     const newValue = bathroom === id ? null : id;
     setBathroom(newValue);
     if (newValue) {
@@ -119,12 +120,16 @@ export default function AddOnsPanel({ activeSectionTitle }) {
         <div className="contents">
           <OptionSection title="BATHROOM PACKAGES" popularOptions={BATHROOM_PACKAGE_OPTIONS}>
             <div className="flex flex-col gap-2">
-            {BATHROOM_PACKAGE_OPTIONS.map((opt) => (
+            {BATHROOM_PACKAGE_OPTIONS.map((opt) => {
+              const isBathDisabled = parseFloat(length) <= 22;
+              return (
               <DetailedOptionCard
                 key={opt.id}
                 label={opt.label}
                 price={opt.price} badge={opt.badge}
                 isSelected={bathroom === opt.id}
+                disabled={isBathDisabled}
+                disabledReason={isBathDisabled ? "Bathroom packages are disabled for trailers 22ft length or less." : null}
                 onClick={() => handleBathroom(opt.id)}
                 includedItems={
                   opt.id === 'half'
@@ -142,7 +147,8 @@ export default function AddOnsPanel({ activeSectionTitle }) {
                       ]
                 }
               />
-            ))}
+              );
+            })}
           </div>
         </OptionSection>
         </div>

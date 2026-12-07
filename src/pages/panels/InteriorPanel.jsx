@@ -323,6 +323,10 @@ export default function InteriorPanel({ activeSectionTitle }) {
               {BASE_CABINET_OPTIONS.map((opt) => {
                 let isLocked = hasSinkConflict;
                 let reason = hasSinkConflict ? "Base cabinets are disabled because the Sink Package is currently applied." : null;
+                if (!isLocked && opt.id === 'frontbase36' && parseFloat(length) < 20) {
+                  isLocked = true;
+                  reason = "Front Base Cabinet requires a minimum length of 20ft.";
+                }
                 if (!isLocked && opt.id === 'frontbase36' && cabinets.includes('wallrun36')) {
                   isLocked = true;
                   reason = "Front Base Cabinet is disabled because Wall Run 36\"H is applied.";
@@ -370,7 +374,10 @@ export default function InteriorPanel({ activeSectionTitle }) {
               {OVERHEAD_CABINET_OPTIONS.map((opt) => {
                 let isLocked = false;
                 let reason = null;
-                if (opt.id === 'frontoverhead16' && cabinets.includes('wallrun16')) {
+                if (opt.id === 'frontoverhead16' && parseFloat(length) < 20) {
+                  isLocked = true;
+                  reason = "Front Overhead Cabinet requires a minimum length of 20ft.";
+                } else if (opt.id === 'frontoverhead16' && cabinets.includes('wallrun16')) {
                   isLocked = true;
                   reason = "Front Overhead Cabinet is disabled because Wall Run 16\"H is applied.";
                 }
@@ -523,9 +530,9 @@ export default function InteriorPanel({ activeSectionTitle }) {
                 if (hasSinkConflict) {
                   isLocked = true;
                   reason = `${opt.label} cabinet is disabled because the Sink Package is currently applied.`;
-                } else if (parseFloat(length) < 24) {
+                } else if (parseFloat(length) <= 20) {
                   isLocked = true;
-                  reason = `${opt.label} cabinet is disabled for trailers under 24ft length.`;
+                  reason = `${opt.label} cabinet is disabled for trailers 20ft length or less.`;
                 } else if (hasWallRunConflict) {
                   isLocked = true;
                   reason = `${opt.label} cabinet is disabled because a driver side door is currently applied.`;
@@ -567,9 +574,9 @@ export default function InteriorPanel({ activeSectionTitle }) {
               {WALL_RUN_OPTIONS.filter((opt) => opt.id === 'wallrun16').map((opt) => {
                 let isLocked = false;
                 let reason = null;
-                if (parseFloat(length) < 24) {
+                if (parseFloat(length) <= 20) {
                   isLocked = true;
-                  reason = `${opt.label} cabinet is disabled for trailers under 24ft length.`;
+                  reason = `${opt.label} cabinet is disabled for trailers 20ft length or less.`;
                 } else if (hasWallRunConflict) {
                   isLocked = true;
                   reason = `${opt.label} cabinet is disabled because a driver side door is currently applied.`;

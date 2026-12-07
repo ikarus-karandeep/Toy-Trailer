@@ -234,7 +234,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
     const isShortTrailer = parseFloat(config.length) < 24;
     const isShortTrailerForDoors = parseFloat(config.length) <= 16;
-    const effectiveBathroom = config.bathroom || 'none';
+    const effectiveBathroom = parseFloat(config.length) <= 22 ? 'none' : (config.bathroom || 'none');
     const hasBathroom = effectiveBathroom !== 'none';
 
     let effectiveDriverDoor = isShortTrailerForDoors ? 'none' : (config.driverSideDoor || 'none')
@@ -245,7 +245,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
     const hideLShape = hasSinkForLShape || hasBaseCabinetForLShape;
     const lShapeActive = config.lShapeCounter && !hideLShape;
 
-    let hasCabinet = config.cabinets?.includes('frontbase36')
+    let hasCabinet = parseFloat(config.length) >= 20 && config.cabinets?.includes('frontbase36')
     if (config.sinkPackage === 'sink' || lShapeActive || config.genDoor || (config.cabinets?.includes('wallrun36') && !isShortTrailer && effectiveDriverDoor === 'none')) {
         hasCabinet = false;
     }
@@ -1537,6 +1537,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             });
         }
 
+
         // ── Front Style node graph ────────────────────────────────────────
         const effectiveAddonFrontStyle = (config.width === '8.5ftgn' || (config.frontStyle && config.frontStyle.toLowerCase().includes('gooseneck'))) ? 'gooseneck' : config.frontStyle;
         const frontStyleAddon = FRONT_STYLE_ADDON_MESH_MAP[effectiveAddonFrontStyle]
@@ -1919,6 +1920,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             });
         }
 
+
         if (sinkScene) {
             BlenderNodes.switchMeshes(sinkScene, activeSinkMeshes);
         }
@@ -1945,14 +1947,15 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         const activeCabinetMeshes = []
 
         // Boolean inputs (mapping the array states to the node graph booleans)
-        const hasOverhead = config.cabinets?.includes('frontoverhead16') && !(config.cabinets?.includes('wallrun16') && !isShortTrailer && effectiveDriverDoor === 'none')
+        const hasOverhead = parseFloat(config.length) >= 20 && config.cabinets?.includes('frontoverhead16') && !(config.cabinets?.includes('wallrun16') && !isShortTrailer && effectiveDriverDoor === 'none')
         const hasToolbox = config.toolBox && config.toolBox !== 'none'
         const hasWinch = config.winchSystem
 
+        const isShortTrailerForWallRun = parseFloat(config.length) <= 20;
         let hasWallRun = config.cabinets?.includes('wallrun36')
-        if (config.sinkPackage === 'sink' || isShortTrailer || effectiveDriverDoor !== 'none' || hasCabinet) hasWallRun = false;
+        if (config.sinkPackage === 'sink' || isShortTrailerForWallRun || effectiveDriverDoor !== 'none' || hasCabinet) hasWallRun = false;
         let hasWallRunOverhead = config.cabinets?.includes('wallrun16')
-        if (isShortTrailer || effectiveDriverDoor !== 'none' || hasOverhead) hasWallRunOverhead = false;
+        if (isShortTrailerForWallRun || effectiveDriverDoor !== 'none' || hasOverhead) hasWallRunOverhead = false;
         const hasWheelWallCabinet = config.cabinets?.includes('wheelwallcabinet')
 
         // 1. Main Cabinet (front base) — hidden when lShapeCounter or genDoor is on
@@ -1980,12 +1983,20 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
         // 5. Wall Run Cabinet (Wall Run 36"H)
         if (hasWallRun) {
-            activeCabinetMeshes.push('Wall_Run_Cabinet', 'Wall Run Cabinet');
+            if (hasBathroom) {
+                activeCabinetMeshes.push('Wall Run Cabinet (Bathroom Cabin)');
+            } else {
+                activeCabinetMeshes.push('Wall_Run_Cabinet', 'Wall Run Cabinet');
+            }
         }
 
         // 5b. Overhead Wall Run Cabinet (Wall Run 16"H)
         if (hasWallRunOverhead) {
-            activeCabinetMeshes.push('Overhead_Wall_Run_Cabinet', 'Overhead Wall Run Cabinet');
+            if (hasBathroom) {
+                activeCabinetMeshes.push('Overhead Wall Run Cabinet (Bathroom Cabin)');
+            } else {
+                activeCabinetMeshes.push('Overhead_Wall_Run_Cabinet', 'Overhead Wall Run Cabinet');
+            }
         }
 
         // 5c. Wheel Wall Cabinet
@@ -2057,7 +2068,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     // Exclude side wheel wall cabinets or ceiling cabinets
                     if (nameLower.includes('wheel') || nameLower.includes('ceiling')) return;
 
-                    if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
+                    child.geometry.computeBoundingBox();
                     child.updateWorldMatrix(true, false);
                     const box = child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld);
                     if (box.max.x > maxObstacleX) {
@@ -2067,11 +2078,12 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 }
             });
         }
+
 
         if (sinkScene && config.sinkPackage === 'sink') {
             sinkScene.traverse(child => {
                 if (child.isMesh && child.visible && child.geometry) {
-                    if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
+                    child.geometry.computeBoundingBox();
                     child.updateWorldMatrix(true, false);
                     const box = child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld);
                     if (box.max.x > maxObstacleX) {
@@ -2082,10 +2094,26 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             });
         }
 
+
         if (addons && lShapeActive) {
             addons.traverse(child => {
                 if (child.isMesh && child.visible && child.geometry && child.name.toLowerCase().includes('l_shape_counter')) {
-                    if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
+                    child.geometry.computeBoundingBox();
+                    child.updateWorldMatrix(true, false);
+                    const box = child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld);
+                    if (box.max.x > maxObstacleX) {
+                        maxObstacleX = box.max.x;
+                        obstacleMeshName = child.name;
+                    }
+                }
+            });
+        }
+
+
+        if (hasBathroom && bathroom) {
+            bathroom.traverse(child => {
+                if (child.isMesh && (child.visible || child.userData?.proxyActive) && child.geometry) {
+                    child.geometry.computeBoundingBox();
                     child.updateWorldMatrix(true, false);
                     const box = child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld);
                     if (box.max.x > maxObstacleX) {
@@ -2109,9 +2137,46 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         const TEN_FT_SIX_IN_M = 10.5 * 0.3048; // 3.2004m (10 feet 6 inches)
         const PAIR1_DEFAULT_CENTER_X = -4.1675;
         const PAIR2_DEFAULT_CENTER_X = -0.3195;
-        const dRingPair2OffsetX = (hasFrontObstacle && dRingPair1OffsetX > 0)
-            ? (PAIR1_DEFAULT_CENTER_X + dRingPair1OffsetX + TEN_FT_SIX_IN_M) - PAIR2_DEFAULT_CENTER_X
-            : 0;
+        const targetPair2CenterX = (hasFrontObstacle && dRingPair1OffsetX > 0)
+            ? (PAIR1_DEFAULT_CENTER_X + dRingPair1OffsetX + TEN_FT_SIX_IN_M)
+            : PAIR2_DEFAULT_CENTER_X;
+
+        let floorMaxX = Infinity;
+        [base, baseMeshes].forEach((scene) => {
+            if (!scene) return;
+            scene.traverse((child) => {
+                if (!child.isMesh || !child.visible || !child.geometry) return;
+                const mats = Array.isArray(child.material) ? child.material : [child.material];
+                const isFloor = mats.some((m) => m?.name?.replace(/[\s_]+/g, '').toLowerCase() === 'matinteriorflooring');
+                if (!isFloor) return;
+                child.geometry.computeBoundingBox();
+                child.updateWorldMatrix(true, false);
+                const box = child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld);
+                if (box.max.x < floorMaxX) floorMaxX = box.max.x;
+            });
+        });
+
+        const DRING_REAR_MARGIN_M = 0.65;
+        const clampedPair2CenterX = floorMaxX < Infinity
+            ? Math.min(targetPair2CenterX, floorMaxX - DRING_REAR_MARGIN_M)
+            : targetPair2CenterX;
+
+        let pair2ActualCenterX = PAIR2_DEFAULT_CENTER_X;
+        if (cargo) {
+            cargo.traverse((child) => {
+                if (!child.isMesh || !child.geometry) return;
+                const nameLower = child.name.toLowerCase();
+                const isDRing = nameLower.includes('d-ring') || nameLower.includes('d_ring') || nameLower.includes('d ring') || nameLower.includes('dring');
+                const isPair2 = nameLower.includes('pair 2') || nameLower.includes('pair2') || nameLower.includes('pair_2');
+                if (isDRing && isPair2) {
+                    child.geometry.computeBoundingBox();
+                    child.updateWorldMatrix(true, false);
+                    const box = child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld);
+                    pair2ActualCenterX = (box.min.x + box.max.x) / 2 - child.position.x;
+                }
+            });
+        }
+        const dRingPair2OffsetX = clampedPair2CenterX - pair2ActualCenterX;
 
         dRingPair1OffsetRef.current = dRingPair1OffsetX;
         dRingPair2OffsetRef.current = dRingPair2OffsetX;
@@ -2558,7 +2623,8 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     foundNodes++;
                 }
             });
-        });
+        }
+);
 
         // console.log(`[JackMounts] Traverse finished. Found ${foundNodes} matching nodes. Available Jack nodes:`, allJackNames);
 
@@ -2692,7 +2758,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
                     group.children.forEach(child => {
                         if (child.geometry) {
-                            if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
+                            child.geometry.computeBoundingBox();
                             const bbox = child.geometry.boundingBox;
                             const w = bbox.max.x - bbox.min.x;
                             const center = (bbox.max.x + bbox.min.x) / 2;
@@ -3346,7 +3412,8 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     }
                 }
             });
-        });
+        }
+);
 
         if (!isFirstRender.current) {
             if (shouldSwitchToInterior) {
