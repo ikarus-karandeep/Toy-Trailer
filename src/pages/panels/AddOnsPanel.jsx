@@ -37,7 +37,7 @@ export default function AddOnsPanel({ activeSectionTitle }) {
     concessionHeight, setConcessionHeight,
     escapeDoor,
     awning,
-    focusedCamera, setFocusedCamera
+    setFocusedCamera
   } = useConfigurator()
 
   const [largeWaterOpen, setLargeWaterOpen] = useState(true)
@@ -90,10 +90,6 @@ export default function AddOnsPanel({ activeSectionTitle }) {
   }
 
   const handleBathroom = (id) => {
-    if (bathroom === id && focusedCamera !== "Bathroom Camera") {
-      setFocusedCamera("Bathroom Camera");
-      return;
-    }
     const newValue = bathroom === id ? null : id;
     setBathroom(newValue);
     if (newValue) {
@@ -151,65 +147,7 @@ export default function AddOnsPanel({ activeSectionTitle }) {
         </OptionSection>
         </div>
       )}
-      {show('WATER PACKAGE') && (
-        <OptionSection title="WATER PACKAGE" popularOptions={WATER_PACKAGE_OPTIONS}>
-          <div className="flex flex-col gap-2">
-            {WATER_PACKAGE_OPTIONS.map((opt) => {
-              let includedItems = [];
-              if (opt.id === 'large') {
-                includedItems = [
-                  '42 gal fresh water',
-                  '32 gal waste',
-                  '6 gal heater',
-                  'water pump',
-                  'City gravity Water center'
-                ];
-              }
-              return (
-                <DetailedOptionCard
-                  key={opt.id}
-                  label={opt.label}
-                  price={opt.price} badge={opt.badge}
-                  isLocked={opt.locked}
-                  isSelected={waterPackage === opt.id}
-                  onClick={() => !opt.locked && setWaterPackage(waterPackage === opt.id ? null : opt.id)}
-                  includedItems={includedItems.length > 0 ? includedItems : undefined}
-                />
-              );
-            })}
-          </div>
-          <AlertMessage message={'8" MF + ELECTRICAL REQUIRED'} />
-        </OptionSection>
-      )}
-
-      {show('SINK PACKAGE') && (
-        <div className="contents">
-          <OptionSection title="SINK PACKAGE" popularOptions={SINK_PACKAGE_OPTIONS}>
-          <div className="flex flex-col gap-2">
-            {SINK_PACKAGE_OPTIONS.map((opt) => (
-              <DetailedOptionCard
-                key={opt.id}
-                label={opt.label}
-                price={opt.price} badge={opt.badge}
-                isSelected={sinkPackage === opt.id}
-                onClick={() => {
-                  const newValue = sinkPackage === opt.id ? null : opt.id;
-                  setSinkPackage(newValue)
-                  if (newValue) setFocusedCamera("Sink Camera")
-                }}
-                includedItems={[
-                  'Front Base Cabinet',
-                  '3-bowl stainless sink',
-                  'Hand wash sink',
-                  'Large water package'
-                ]}
-              />
-            ))}
-          </div>
-          <AlertMessage message={'8" MF + ELECTRICAL REQUIRED'} />
-        </OptionSection>
-        </div>
-      )}
+      {/* WATER PACKAGE & SINK PACKAGE removed for now */}
 
       {show('CONCESSION DOOR') && (
         <div className="contents">

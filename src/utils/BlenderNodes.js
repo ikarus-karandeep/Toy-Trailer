@@ -220,7 +220,7 @@ export class BlenderNodes {
             BlenderNodes._applyWithProxy(scene, target, true)
             return true
         } else {
-            console.warn(`[BlenderNodes] switchMesh → "${targetName}" NOT FOUND in scene! Available nodes:`, scene.children.map(c => c.name))
+            // console.warn(`[BlenderNodes] switchMesh → "${targetName}" NOT FOUND in scene! Available nodes:`, scene.children.map(c => c.name))
             return false
         }
     }
@@ -242,7 +242,7 @@ export class BlenderNodes {
                 child.visible = false
             }
         })
-        console.log(`[BlenderNodes] switchMeshes → active list: [${targetNames.join(', ')}]`)
+        // console.log(`[BlenderNodes] switchMeshes → active list: [${targetNames.join(', ')}]`)
         let matched = 0
         for (const name of targetNames) {
             let target = scene.getObjectByName(name)
@@ -251,14 +251,14 @@ export class BlenderNodes {
                 target = scene.getObjectByName(alt)
             }
             if (target) {
-                console.log(`[BlenderNodes] switchMeshes → showing "${target.name}"`)
+                // console.log(`[BlenderNodes] switchMeshes → showing "${target.name}"`)
                 BlenderNodes._applyWithProxy(scene, target, true)
                 matched++
             } else {
-                console.warn(`[BlenderNodes] switchMeshes → "${name}" NOT FOUND in scene`)
+                // console.warn(`[BlenderNodes] switchMeshes → "${name}" NOT FOUND in scene`)
             }
         }
-        console.log(`[BlenderNodes] switchMeshes → matched ${matched}/${targetNames.length} | list: [${targetNames.join(', ')}]`)
+        // console.log(`[BlenderNodes] switchMeshes → matched ${matched}/${targetNames.length} | list: [${targetNames.join(', ')}]`)
         return matched
     }
 

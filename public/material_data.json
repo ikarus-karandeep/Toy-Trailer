@@ -4489,6 +4489,70 @@
       }
     }
   },
+  "Slot (Bathroom Cabin)": {
+    "0": {
+      "material_name": "Black Alloy",
+      "base_color": "//..\\Textures\\Black_Alloy_BaseColor.png",
+      "roughness": "//..\\Textures\\Black_Alloy_Roughness.png",
+      "metalness": "//..\\Textures\\Black_Alloy_Metallic.png",
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    },
+    "1": {
+      "material_name": "MAT_Cabinets",
+      "base_color": "#C47C66",
+      "roughness": 0.5,
+      "metalness": 0.0,
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    }
+  },
+  "Toolbox (Bathroom Cabin)": {
+    "0": {
+      "material_name": "BlackROUGH",
+      "base_color": "//..\\Textures\\Black_ROUGH_Base_color.jpg",
+      "roughness": "//..\\Textures\\Black_Alloy_Roughness.png",
+      "metalness": 0.0,
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    },
+    "1": {
+      "material_name": "Chrome",
+      "base_color": "//..\\Textures\\Chrome_BaseColor.png",
+      "roughness": "//..\\Textures\\Chrome_Roughness.png",
+      "metalness": "//..\\Textures\\Chrome_Metallic.png",
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    },
+    "2": {
+      "material_name": "Red_Chrome",
+      "base_color": "//..\\Textures\\Red_Base_color.jpg",
+      "roughness": "//..\\Textures\\Red_Roughness.jpg",
+      "metalness": "//..\\Textures\\Red_Metallic.jpg",
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    }
+  },
   "V-Nose Overhead Cabinet": {
     "0": {
       "material_name": "Black Alloy",
@@ -4809,6 +4873,70 @@
       }
     }
   },
+  "Front Cabinet (Bathroom Cabin)": {
+    "0": {
+      "material_name": "Black Alloy",
+      "base_color": "//..\\Textures\\Black_Alloy_BaseColor.png",
+      "roughness": "//..\\Textures\\Black_Alloy_Roughness.png",
+      "metalness": "//..\\Textures\\Black_Alloy_Metallic.png",
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    },
+    "1": {
+      "material_name": "MAT_Cabinets",
+      "base_color": "#C47C66",
+      "roughness": 0.5,
+      "metalness": 0.0,
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    },
+    "2": {
+      "material_name": "MAT_Cabinets_Countertop",
+      "base_color": "#CC96BC",
+      "roughness": 0.5,
+      "metalness": 0.0,
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    }
+  },
+  "Front Overhead Cabinet (Bathroom Cabin)": {
+    "0": {
+      "material_name": "Black Alloy",
+      "base_color": "//..\\Textures\\Black_Alloy_BaseColor.png",
+      "roughness": "//..\\Textures\\Black_Alloy_Roughness.png",
+      "metalness": "//..\\Textures\\Black_Alloy_Metallic.png",
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    },
+    "1": {
+      "material_name": "MAT_Cabinets",
+      "base_color": "#C47C66",
+      "roughness": 0.5,
+      "metalness": 0.0,
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    }
+  },
   "Racing Lights": {
     "0": {
       "material_name": "Trailer Lights_Transmission",
@@ -4959,11 +5087,77 @@
       }
     }
   },
-  "Bathroom Cabin Flat Front": {},
-  "Bathroom Cabin Gooseneck": {},
-  "Bathroom Cabin Extended V-Nose": {},
-  "Bathroom Cabin V-Nose": {},
-  "Bathroom Cabin Slant V-Nose": {},
+  "Bathroom Cabin Flat Front": {
+    "0": {
+      "material_name": "Test Material",
+      "base_color": "//..\\Textures\\Tile_Interior_Flooring_BaseColor.jpg",
+      "roughness": 0.5,
+      "metalness": 0.0,
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    }
+  },
+  "Bathroom Cabin Gooseneck": {
+    "0": {
+      "material_name": "Test Material",
+      "base_color": "//..\\Textures\\Tile_Interior_Flooring_BaseColor.jpg",
+      "roughness": 0.5,
+      "metalness": 0.0,
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    }
+  },
+  "Bathroom Cabin Extended V-Nose": {
+    "0": {
+      "material_name": "Test Material",
+      "base_color": "//..\\Textures\\Tile_Interior_Flooring_BaseColor.jpg",
+      "roughness": 0.5,
+      "metalness": 0.0,
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    }
+  },
+  "Bathroom Cabin V-Nose": {
+    "0": {
+      "material_name": "Test Material",
+      "base_color": "//..\\Textures\\Tile_Interior_Flooring_BaseColor.jpg",
+      "roughness": 0.5,
+      "metalness": 0.0,
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    }
+  },
+  "Bathroom Cabin Slant V-Nose": {
+    "0": {
+      "material_name": "Test Material",
+      "base_color": "//..\\Textures\\Tile_Interior_Flooring_BaseColor.jpg",
+      "roughness": 0.5,
+      "metalness": 0.0,
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#FFFFFF",
+        "strength": 0.0
+      }
+    }
+  },
+  "Bathroom Cabin Proxy": {},
   "Electric Awning": {
     "0": {
       "material_name": "Electric Awning",

@@ -102,8 +102,10 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
   const [floorFraming, setFloorFraming] = useState(ic.floorFraming ?? false)
   const [floorOverlay, setFloorOverlay] = useState(ic.floorOverlay && ic.floorOverlay !== 'atp' && ic.floorOverlay !== 'tile' ? ic.floorOverlay : 'plywood')
   const [floorInsulation, setFloorInsulation] = useState(ic.floorInsulation ?? null)
-  const [walls, setWalls] = useState(ic.walls ?? 'white_metal_walls')
+  const [walls, setWalls] = useState(ic.walls ?? '38plywood')
+  const [wallColor, setWallColor] = useState(ic.wallColor ?? 'pewter')
   const [ceiling, setCeiling] = useState(ic.ceiling ?? 'white_metal_ceiling')
+  const [ceilingColor, setCeilingColor] = useState(ic.ceilingColor ?? 'pewter')
   const [wallInsulation, setWallInsulation] = useState(ic.wallInsulation ?? null)
   const [ceilingInsulation, setCeilingInsulation] = useState(ic.ceilingInsulation ?? null)
   const [atpWheelWells, setAtpWheelWells] = useState(ic.atpWheelWells ?? false)
@@ -159,7 +161,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
 
   // Add-Ons
   const [waterPackage, setWaterPackage] = useState(ic.waterPackage ?? 'largewater')
-  const [bathroom, setBathroom] = useState(ic.bathroom ?? null)
+  const [bathroom, setBathroom] = useState(ic.bathroom ?? '36x36')
   const [awning, setAwningRaw] = useState(ic.awning ?? [])
   const [sinkPackage, setSinkPackage] = useState(ic.sinkPackage ?? null)
 
@@ -294,6 +296,14 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     }
   }, [awning, concessionWidth, setConcessionWidth]);
 
+  // Sink package requires a bathroom
+  useEffect(() => {
+    const hasBath = Boolean(bathroom && bathroom !== 'none');
+    if (!hasBath && sinkPackage) {
+      setSinkPackage(null);
+    }
+  }, [bathroom, sinkPackage]);
+
   // Jacks conflict resolution
   useEffect(() => {
     const isGooseneck = width === '8.5ftgn' || (frontStyle && frontStyle.toLowerCase().includes('gooseneck'));
@@ -370,7 +380,9 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
       pitPackSnapshotRef.current = {
         cabinets: [...cabinets],
         walls,
+        wallColor,
         ceiling,
+        ceilingColor,
         exteriorFinish,
         blackoutCabinetDoors,
         floorOverlay,
@@ -381,7 +393,9 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
       }
       setCabinetsRaw(prev => [...new Set([...prev.filter(c => c !== 'wallrun36' && c !== 'wallrun16'), 'frontbase36', 'frontoverhead16'])])
       setWalls('white_metal_walls')
+      setWallColor('white')
       setCeiling('white_metal_ceiling')
+      setCeilingColor('white')
       setExteriorFinish('blackout')
       setBlackoutCabinetDoors(true)
       setFloorOverlay('rtp')
@@ -407,7 +421,9 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
           return next
         })
         if (walls === 'white_metal_walls') setWalls(prev.walls)
+        if (wallColor === 'white') setWallColor(prev.wallColor)
         if (ceiling === 'white_metal_ceiling') setCeiling(prev.ceiling)
+        if (ceilingColor === 'white') setCeilingColor(prev.ceilingColor)
         if (exteriorFinish === 'blackout') setExteriorFinish(prev.exteriorFinish)
         if (blackoutCabinetDoors === true) setBlackoutCabinetDoors(prev.blackoutCabinetDoors)
         if (floorOverlay === 'rtp') setFloorOverlay(prev.floorOverlay)
@@ -419,7 +435,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
       pitPackSnapshotRef.current = null
     }
   }, [
-    pitPack, cabinets, walls, ceiling, exteriorFinish, blackoutCabinetDoors,
+    pitPack, cabinets, walls, wallColor, ceiling, ceilingColor, exteriorFinish, blackoutCabinetDoors,
     floorOverlay, atpRamp, angledLights, electrical, battery,
   ])
 
@@ -456,8 +472,10 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     setElectrical(pkgConfig.electrical ?? '110v8space');
     setRecessedTireBox(pkgConfig.recessedTireBox ?? false);
     setClimateControl(pkgConfig.climateControl ?? 'none');
-    setWalls(pkgConfig.walls ?? 'white_metal_walls');
+    setWalls(pkgConfig.walls ?? '38plywood');
+    setWallColor(pkgConfig.wallColor ?? 'pewter');
     setCeiling(pkgConfig.ceiling ?? 'white_metal_ceiling');
+    setCeilingColor(pkgConfig.ceilingColor ?? 'pewter');
   }, []);
 
   const value = useMemo(() => ({
@@ -499,7 +517,9 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     floorOverlay, setFloorOverlay,
     floorInsulation, setFloorInsulation,
     walls, setWalls,
+    wallColor, setWallColor,
     ceiling, setCeiling,
+    ceilingColor, setCeilingColor,
     wallInsulation, setWallInsulation,
     ceilingInsulation, setCeilingInsulation,
     atpWheelWells, setAtpWheelWells,
@@ -565,7 +585,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     width, length, frameSize, axleCount, axleSuspension, axleCapacity, interiorHeight,
     spreadAxle, axleAngled, axleAtp, axleRating,
     exteriorFinish, selectedColor, exteriorAccessories, frontStyle, sideDoorsType, driverSideDoor, passengerSideDoor, sideDoorBarLock, roofBuild, protectionType, protectionSize, frontProtection, lugType, tireSize, wheelType, spareTire,
-    floor, floorFraming, floorOverlay, floorInsulation, walls, ceiling, wallInsulation, ceilingInsulation, atpWheelWells, cabinets, blackoutCabinetDoors, atpCabinets, cabinetColor, toolBox, leftSide, rightSide,
+    floor, floorFraming, floorOverlay, floorInsulation, walls, wallColor, ceiling, ceilingColor, wallInsulation, ceilingInsulation, atpWheelWells, cabinets, blackoutCabinetDoors, atpCabinets, cabinetColor, toolBox, leftSide, rightSide,
     electrical, battery, lights, interiorLights, exteriorLights, ledRope, ventilation, climateControl, acPrep, receptacles,
     rampType, atpRamp, rearDoor, tieDowns, dRings, eTracks, jacks,
     waterPackage, bathroom, awning, sinkPackage,

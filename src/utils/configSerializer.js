@@ -27,15 +27,15 @@ export const CONFIG_DEFAULTS = {
   protectionType: null, protectionSize: '24', frontProtection: 'polishedcaps',
   lugType: '5lug', tireSize: '15', wheelType: 'standardsilver', spareTire: false,
   sideDoorsType: 'flatpanel', driverSideDoor: 'none', passengerSideDoor: '36x72', sideDoorBarLock: false,
-  floor: '34plywood', floorFraming: '16oc', floorOverlay: 'plywood', floorInsulation: null, walls: 'white_metal_walls',
-  ceiling: 'white_metal_ceiling', wallInsulation: null, ceilingInsulation: null, atpWheelWells: false,
+  floor: '34plywood', floorFraming: '16oc', floorOverlay: 'plywood', floorInsulation: null, walls: '38plywood', wallColor: 'pewter',
+  ceiling: 'white_metal_ceiling', ceilingColor: 'pewter', wallInsulation: null, ceilingInsulation: null, atpWheelWells: false,
   cabinets: ['frontbase36'], blackoutCabinetDoors: false, atpCabinets: false, cabinetColor: 'black', toolBox: 'none', leftSide: true, rightSide: true,
   electrical: 'none', battery: '12vbatterybox', lights: ['dome'],
   interiorLights: { '12vleddome': 1, '12vflatpanel': 0 }, exteriorLights: [],
   ledRope: false, ventilation: 'none', climateControl: 'none', acPrep: false,
   receptacles: { '110vinterior': 0, '110vgfi': 0 }, rampType: 'doublereardoors', atpRamp: true,
   rearDoor: true, tieDowns: [], dRings: { floordrings: 0 }, eTracks: { wall: 0, floor: 0 },
-  jacks: [], waterPackage: 'largewater', bathroom: null, awning: [], sinkPackage: null,
+  jacks: [], waterPackage: 'largewater', bathroom: '36x36', awning: [], sinkPackage: null,
   angledLights: false, stairs: false, vNoseETrack: false, batteryBox: false,
   escapeDoor: 'none', concessionDoor: 'none', glassScreen: false, generatorBox: 'none',
   concessionWidth: '72in', concessionHeight: '36in', lShapeCounter: false,
@@ -275,7 +275,11 @@ export function getItemizedQuote(ctx) {
   if (wa && !wa.isStandard) {
     let waPrice = wa.price
     if (['34plywood', 'white_metal_walls'].includes(walls)) waPrice *= (parseInt(length) || 0)
-    interiorItems.push({ label: wa.label, price: waPrice, subtext: wa.subtext })
+    const wallColorLabel = find(COLOR_OPTIONS, ctx.wallColor || 'pewter')?.label || 'Pewter'
+    const waSubtext = walls === 'white_metal_walls'
+      ? `Color: ${wallColorLabel}`
+      : wa.subtext
+    interiorItems.push({ label: wa.label, price: waPrice, subtext: waSubtext })
   }
 
   if (ctx.wallInsulation) {
@@ -291,7 +295,11 @@ export function getItemizedQuote(ctx) {
   if (ce && !ce.isStandard) {
     let cePrice = ce.price
     if (['white_metal_ceiling'].includes(ceiling)) cePrice *= (parseInt(length) || 0)
-    interiorItems.push({ label: ce.label, price: cePrice, subtext: ce.subtext })
+    const ceilingColorLabel = find(COLOR_OPTIONS, ctx.ceilingColor || 'pewter')?.label || 'Pewter'
+    const ceSubtext = ceiling === 'white_metal_ceiling'
+      ? `Color: ${ceilingColorLabel}`
+      : ce.subtext
+    interiorItems.push({ label: ce.label, price: cePrice, subtext: ceSubtext })
   }
 
   if (ctx.ceilingInsulation) {

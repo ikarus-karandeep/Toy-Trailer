@@ -32,7 +32,9 @@ export default function InteriorPanel({ activeSectionTitle }) {
     floor, setFloor,
     floorOverlay, setFloorOverlay,
     walls, setWalls,
+    wallColor, setWallColor,
     ceiling, setCeiling,
+    ceilingColor, setCeilingColor,
     cabinets, toggleCabinet, setCabinetsRaw,
     blackoutCabinetDoors, setBlackoutCabinetDoors,
     atpCabinets, setAtpCabinets,
@@ -72,6 +74,29 @@ export default function InteriorPanel({ activeSectionTitle }) {
   const hasFullHeightConflict = hasPassengerDoor || hasBathroom || parseFloat(length) < 24;
   const isACUnitInstalled = Boolean(climateControl && climateControl !== 'none' && [...ROOFTOP_AC_OPTIONS, ...MINI_SPLIT_OPTIONS].some(opt => opt.id === climateControl));
 
+  const renderColorGrid = (title, selectedId, onSelect) => (
+    <div className="bg-[#1a1a1a] rounded-3xl border border-[#2a2a2a] p-4 lg:p-6">
+      <div className="flex justify-center mb-6">
+        <span className="border border-gray-500 rounded-full px-6 py-2 text-gray-300 text-xs tracking-widest uppercase">
+          {title}
+        </span>
+      </div>
+      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 gap-3 sm:gap-4">
+        {COLOR_OPTIONS.map((opt) => (
+          <ColorSwatch
+            key={opt.id}
+            id={opt.id}
+            label={opt.label}
+            color={opt.color}
+            image={opt.image}
+            isSelected={selectedId === opt.id}
+            onClick={() => onSelect(opt.id)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+
 
 
   useEffect(() => {
@@ -101,10 +126,10 @@ export default function InteriorPanel({ activeSectionTitle }) {
   }, [cabinets, toolBox, setToolBox])
 
   return (
-    <div 
-      className="contents" 
-      onClickCapture={() => { 
-        if (viewMode !== 'INTERIOR') setViewMode('INTERIOR'); 
+    <div
+      className="contents"
+      onClickCapture={() => {
+        if (viewMode !== 'INTERIOR') setViewMode('INTERIOR');
       }}
     >
       {show('PIT PACK') && (
@@ -204,7 +229,6 @@ export default function InteriorPanel({ activeSectionTitle }) {
         <OptionSection title="WALLS" popularOptions={WALL_MATERIAL_OPTIONS}>
           <div className="mb-4">
             <h4 className="text-white text-sm font-semibold uppercase tracking-wider mb-1">MATERIAL</h4>
-            <PopularHint options={FLOOR_MATERIAL_OPTIONS} className="mb-2" />
             <p className="text-gray-400 text-xs tracking-wider mb-4">White Metal Walls w/ Clean, Durable, Washable Liners</p>
             <div className="flex flex-wrap gap-2">
               {WALL_MATERIAL_OPTIONS.map((opt) => (
@@ -218,6 +242,13 @@ export default function InteriorPanel({ activeSectionTitle }) {
                 />
               ))}
             </div>
+            {walls === 'white_metal_walls' && (
+              <div className="mt-4">
+                {renderColorGrid('Wall Colors', wallColor || 'pewter', (id) => {
+                  setWallColor(id);
+                })}
+              </div>
+            )}
           </div>
         </OptionSection>
       )}
@@ -255,6 +286,13 @@ export default function InteriorPanel({ activeSectionTitle }) {
                 />
               ))}
             </div>
+            {ceiling === 'white_metal_ceiling' && (
+              <div className="mt-4">
+                {renderColorGrid('Ceiling Colors', ceilingColor || 'pewter', (id) => {
+                  setCeilingColor(id);
+                })}
+              </div>
+            )}
           </div>
           <p className='border-t border-[#5D5E60]'></p>
           <div>
@@ -293,7 +331,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
                 if ((opt.id === 'frontbase36' || opt.id === 'frontoverhead16') && frontStyle === 'flatfront') {
                   displayPrice = 0;
                 }
-                
+
                 return (
                   <OptionPill
                     key={opt.id}
@@ -336,7 +374,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
                   isLocked = true;
                   reason = "Front Overhead Cabinet is disabled because Wall Run 16\"H is applied.";
                 }
-                
+
                 return (
                   <OptionPill
                     key={opt.id}
@@ -396,31 +434,10 @@ export default function InteriorPanel({ activeSectionTitle }) {
                 }}
               />
 
-              {!atpCabinets && (
-                <div className="bg-[#1a1a1a] rounded-3xl border border-[#2a2a2a] p-4 lg:p-6">
-                  <div className="flex justify-center mb-6">
-                    <span className="border border-gray-500 rounded-full px-6 py-2 text-gray-300 text-xs tracking-widest uppercase">
-                      Cabinet Colors
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 gap-3 sm:gap-4">
-                    {COLOR_OPTIONS.map((opt) => (
-                      <ColorSwatch
-                        key={opt.id}
-                        id={opt.id}
-                        label={opt.label}
-                        color={opt.color}
-                        image={opt.image}
-                        isSelected={(cabinetColor || 'black') === opt.id}
-                        onClick={() => {
-                          setCabinetColor(opt.id);
-                          setFocusedCamera("Front_Cabinets_Camera");
-                        }}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
+              {!atpCabinets && renderColorGrid('Cabinet Colors', cabinetColor || 'black', (id) => {
+                setCabinetColor(id);
+                setFocusedCamera("Front_Cabinets_Camera");
+              })}
             </div>
           )}
 
@@ -433,13 +450,13 @@ export default function InteriorPanel({ activeSectionTitle }) {
                 const fullHeightReason = parseFloat(length) < 24
                   ? 'Floor to Ceiling Cabinet is not available for trailers under 24ft length.'
                   : hasBathroom && hasPassengerDoor
-                  ? 'Floor to Ceiling Cabinet is not available when a Bathroom and a Passenger Side Door are both applied.'
-                  : hasBathroom
-                  ? 'Floor to Ceiling Cabinet is not available when a Bathroom is applied.'
-                  : hasPassengerDoor
-                  ? 'Floor to Ceiling Cabinet is not available when a Passenger Side Door is applied.'
-                  : null;
-                
+                    ? 'Floor to Ceiling Cabinet is not available when a Bathroom and a Passenger Side Door are both applied.'
+                    : hasBathroom
+                      ? 'Floor to Ceiling Cabinet is not available when a Bathroom is applied.'
+                      : hasPassengerDoor
+                        ? 'Floor to Ceiling Cabinet is not available when a Passenger Side Door is applied.'
+                        : null;
+
                 return (
                   <OptionPill
                     key={opt.id}
@@ -469,23 +486,24 @@ export default function InteriorPanel({ activeSectionTitle }) {
                   displayPrice = (axleCount === 'triple') ? 1890 : 1620;
                 }
                 return (
-                <OptionPill
-                  key={opt.id}
-                  label={opt.label}
-                  price={displayPrice}
-                  isSelected={cabinets.includes(opt.id)}
-                  onClick={() => {
-                    if (!hasWheelWallConflict) {
-                      toggleCabinet(opt.id);
-                      if (!cabinets.includes(opt.id)) setFocusedCamera("Wheel_Wall_Cabinet_Camera");
-                    }
-                  }}
-                  isMulti={true}
-                  isLocked={hasWheelWallConflict}
-                  disabledReason={hasWheelWallConflict ? "Wheel Wall Cabinet is not available when an Escape Door or Driver Side Concession Door is applied." : null}
-                  packageBadge={getBadge(opt.id)}
-                />
-              )})}
+                  <OptionPill
+                    key={opt.id}
+                    label={opt.label}
+                    price={displayPrice}
+                    isSelected={cabinets.includes(opt.id)}
+                    onClick={() => {
+                      if (!hasWheelWallConflict) {
+                        toggleCabinet(opt.id);
+                        if (!cabinets.includes(opt.id)) setFocusedCamera("Wheel_Wall_Cabinet_Camera");
+                      }
+                    }}
+                    isMulti={true}
+                    isLocked={hasWheelWallConflict}
+                    disabledReason={hasWheelWallConflict ? "Wheel Wall Cabinet is not available when an Escape Door or Driver Side Concession Door is applied." : null}
+                    packageBadge={getBadge(opt.id)}
+                  />
+                )
+              })}
             </div>
           </div>
         </OptionSection>
@@ -515,7 +533,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
                   isLocked = true;
                   reason = `${opt.label} cabinet is disabled because Front Base Cabinet is applied.`;
                 }
-                
+
                 return (
                   <OptionPill
                     key={opt.id}
@@ -559,7 +577,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
                   isLocked = true;
                   reason = `${opt.label} cabinet is disabled because Front Overhead Cabinet is applied.`;
                 }
-                
+
                 return (
                   <OptionPill
                     key={opt.id}

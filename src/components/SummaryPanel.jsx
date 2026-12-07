@@ -94,27 +94,27 @@ export default function SummaryPanel() {
       if (w && l) {
         const wFormatted = w.label.replace('FT', '').replace(/ GN| GOOSENECK/gi, '').trim();
         const lFormatted = l.label.replace("'", '');
-        const comboLabel = w.id === '8.5ftgn' 
+        const comboLabel = w.id === '8.5ftgn'
           ? `${wFormatted} x ${lFormatted} ft Gooseneck`
           : `${wFormatted} x ${lFormatted} ft`;
         items.push({ label: comboLabel, price: getBaseTrailerPrice(width, length) });
       }
-      const h = find(INTERIOR_HEIGHT_OPTIONS, interiorHeight); 
+      const h = find(INTERIOR_HEIGHT_OPTIONS, interiorHeight);
       if (h && !h.isStandard) {
         items.push({ label: `HEIGHT: ${h.label}`, price: getInteriorHeightPrice(interiorHeight, length) })
       }
 
       const susp = find(AXLE_SUSPENSION_OPTIONS, axleSuspension);
-      const cap = find(AXLE_CAPACITY_OPTIONS, axleCapacity); 
-      
+      const cap = find(AXLE_CAPACITY_OPTIONS, axleCapacity);
+
       const combinedAxlePrice = getAxleConfigurationPrice(axleCount, axleSuspension, axleCapacity, length);
       if (combinedAxlePrice > 0 || (susp && !susp.isStandard) || (cap && !cap.isStandard)) {
-        items.push({ 
-          label: `AXLE: ${axleCount.toUpperCase()} ${cap ? cap.label : ''} ${susp ? susp.label : ''}`, 
-          price: combinedAxlePrice 
+        items.push({
+          label: `AXLE: ${axleCount.toUpperCase()} ${cap ? cap.label : ''} ${susp ? susp.label : ''}`,
+          price: combinedAxlePrice
         });
       }
-      
+
       if (ctx.spreadAxle) {
         if (ctx.axleCount === 'triple') {
           items.push({ label: 'SPREAD AXLE — TRIPLE', price: 505, subtext: 'Extended wheelbase, triple config', onRemove: () => ctx.setSpreadAxle(false) });
@@ -142,11 +142,11 @@ export default function SummaryPanel() {
       const cc = find(CLIMATE_OPTIONS, climateControl); if (cc && cc.id !== 'none') items.push({ label: cc.label, price: cc.price })
       const r = find(RAMP_OPTIONS, rampType); if (r) items.push({ label: r.label, price: r.price })
       if (atpRamp) { items.push({ label: 'ATP/RTP RAMP & FLAP', price: 270, subtext: 'Matching diamond plate on the ramp surface', onRemove: () => ctx.setAtpRamp(false) }) }
-      
+
       if (driverSideDoor === '48x78') {
         items.push({ label: '48" X 78" SIDE DOOR UPGRADE', price: 120, onRemove: () => ctx.setDriverSideDoor('36x78') });
       }
-      
+
       if (passengerSideDoor === '36x78' || passengerSideDoor === '36x72') {
         items.push({ label: 'ADDITIONAL 36" SIDE DOOR', price: 295, onRemove: () => ctx.setPassengerSideDoor('none') });
       } else if (passengerSideDoor === '48x78') {
@@ -195,8 +195,8 @@ export default function SummaryPanel() {
           }
         });
       }
-      tieDowns.forEach(id => { 
-        const o = find(TIE_DOWN_OPTIONS, id); 
+      tieDowns.forEach(id => {
+        const o = find(TIE_DOWN_OPTIONS, id);
         if (o) {
           if (id === 'wall' || id === 'floor') {
             const len = parseInt(ctx.length) || 0;
@@ -258,7 +258,11 @@ export default function SummaryPanel() {
       if (wa && !wa.isStandard) {
         let waPrice = wa.price;
         if (['34plywood', 'white_metal_walls'].includes(walls)) waPrice *= (parseInt(length) || 0);
-        items.push({ label: wa.label, price: waPrice, subtext: wa.subtext });
+        const wallColorLabel = find(COLOR_OPTIONS, ctx.wallColor || 'pewter')?.label || 'Pewter';
+        const waSubtext = walls === 'white_metal_walls'
+          ? `Color: ${wallColorLabel}`
+          : wa.subtext;
+        items.push({ label: wa.label, price: waPrice, subtext: waSubtext });
       }
       if (ctx.wallInsulation) {
         const wi = find(WALL_OPTIONS, ctx.wallInsulation);
@@ -268,7 +272,11 @@ export default function SummaryPanel() {
       if (ce && !ce.isStandard) {
         let cePrice = ce.price;
         if (['white_metal_ceiling'].includes(ceiling)) cePrice *= (parseInt(length) || 0);
-        items.push({ label: ce.label, price: cePrice, subtext: ce.subtext });
+        const ceilingColorLabel = find(COLOR_OPTIONS, ctx.ceilingColor || 'pewter')?.label || 'Pewter';
+        const ceSubtext = ceiling === 'white_metal_ceiling'
+          ? `Color: ${ceilingColorLabel}`
+          : ce.subtext;
+        items.push({ label: ce.label, price: cePrice, subtext: ceSubtext });
       }
       if (ctx.ceilingInsulation) {
         const ci = find(CEILING_OPTIONS, ctx.ceilingInsulation);
@@ -290,8 +298,8 @@ export default function SummaryPanel() {
           const subtext = ctx.blackoutCabinetDoors
             ? 'Blackout finish'
             : ctx.atpCabinets
-            ? 'ATP Diamond Plate finish'
-            : `Color: ${resolvedColorLabel}`;
+              ? 'ATP Diamond Plate finish'
+              : `Color: ${resolvedColorLabel}`;
           items.push({ label: o.label, price, subtext, onRemove: () => toggleCabinet(id) });
         }
       })
@@ -324,14 +332,14 @@ export default function SummaryPanel() {
       if (stairs) { items.push({ label: 'ROOF LADDER', price: 150, onRemove: () => setStairs(false) }) }
 
       if (batteryBox) { items.push({ label: 'BATTERY BOX', price: 120, onRemove: () => setBatteryBox(false) }) }
-      if (escapeDoor && escapeDoor !== 'none') { 
+      if (escapeDoor && escapeDoor !== 'none') {
         const ed = find(ESCAPE_DOOR_SIZE_OPTIONS, escapeDoor);
-        items.push({ label: ed ? ed.label : 'ESCAPE DOOR', price: ed ? ed.price : null, onRemove: () => setEscapeDoor('none') }) 
+        items.push({ label: ed ? ed.label : 'ESCAPE DOOR', price: ed ? ed.price : null, onRemove: () => setEscapeDoor('none') })
       }
       if (concessionDoor && concessionDoor !== 'none') {
         const isConcessionPriced = ctx.glassScreen
-                                 && ctx.concessionWidth === '72in'
-                                 && ctx.concessionHeight === '36in';
+          && ctx.concessionWidth === '72in'
+          && ctx.concessionHeight === '36in';
         if (isConcessionPriced) {
           items.push({ label: "3'x6' CONCESSION WINDOW (WITH GLASS)", price: 1250, onRemove: () => ctx.setConcessionDoor('none') })
         } else {
@@ -349,7 +357,7 @@ export default function SummaryPanel() {
     }
     if (activeTab === 'APPEARANCE') {
       const items = []
-      const ef = find(EXTERIOR_FINISH_OPTIONS, exteriorFinish); 
+      const ef = find(EXTERIOR_FINISH_OPTIONS, exteriorFinish);
       if (ef && !ef.isStandard) {
         let price = ef.price;
         if (exteriorFinish === 'blackout') {
@@ -373,7 +381,7 @@ export default function SummaryPanel() {
       }
       const fs = find(FRONT_STYLE_OPTIONS, frontStyle); if (fs && !fs.isStandard) items.push({ label: fs.label, price: fs.price })
 
-      const rb = find(ROOF_BUILD_OPTIONS, roofBuild); 
+      const rb = find(ROOF_BUILD_OPTIONS, roofBuild);
       if (rb && !rb.isStandard) {
         let price = rb.price;
         if (roofBuild === 'onepieceroof') price *= parseInt(ctx.length) || 0;
@@ -381,7 +389,7 @@ export default function SummaryPanel() {
       }
       if (protectionType === 'atp' && ctx.axleAtp !== false) {
         const pt = find(PROTECTION_OPTIONS, protectionType); if (pt && !pt.isStandard) items.push({ label: pt.label, price: pt.price })
-        const ps = find(PROTECTION_OPTIONS, protectionSize); 
+        const ps = find(PROTECTION_OPTIONS, protectionSize);
         if (ps && !ps.isStandard) {
           let price = ps.price;
           if (protectionSize === '24' || protectionSize === '12') price *= parseInt(ctx.length) || 0;
@@ -432,9 +440,8 @@ export default function SummaryPanel() {
         <div className="flex border-b border-[#333] px-6">
           {TABS.map(tab => (
             <button key={tab} onClick={() => setActiveTab(tab)}
-              className={`px-3 py-3 text-[10px] font-bold tracking-widest uppercase transition-colors whitespace-nowrap ${
-                activeTab === tab ? 'text-white border-b-2 border-white' : 'text-gray-500 hover:text-gray-300'
-              }`}
+              className={`px-3 py-3 text-[10px] font-bold tracking-widest uppercase transition-colors whitespace-nowrap ${activeTab === tab ? 'text-white border-b-2 border-white' : 'text-gray-500 hover:text-gray-300'
+                }`}
             >{tab}</button>
           ))}
         </div>

@@ -3,18 +3,10 @@ import { TABS } from '../constants/configData'
 import { usePackageTabCounts } from '../hooks/usePackageTabCounts'
 
 export default function BottomNav({ onTabClick, fullWidth = false }) {
-  const { activeTab, setActiveTab, markTabVisited, viewMode, setViewMode, triggerCameraReset, setFocusedCamera } = useConfigurator()
+  const { activeTab, setActiveTab, markTabVisited } = useConfigurator()
   const { counts, badge } = usePackageTabCounts()
 
   const handleClick = (tab) => {
-    if (setFocusedCamera) setFocusedCamera(null);
-    if (tab === 'EXTERIOR' || tab === 'INTERIOR') {
-      if (viewMode === tab) {
-        if (triggerCameraReset) triggerCameraReset();
-      } else {
-        if (setViewMode) setViewMode(tab);
-      }
-    }
     setActiveTab(tab)
     markTabVisited(tab)
     onTabClick?.(tab)

@@ -1,4 +1,4 @@
-import { useRef, useEffect, useMemo, useState } from 'react'
+import { useRef, useEffect, useMemo, useState, useCallback } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
@@ -135,7 +135,7 @@ const REAR_DOOR_MESH_MAP = {
     barndoors: ['Barn Door', 'Barn_Door'],
     doublereardoors: ['Barn Door', 'Barn_Door'],
     heavyduty: ['Heavy Duty Ramp', 'Heavy_Duty_Ramp'],
-    superduty: ['Heavy Duty Ramp w/ Flap', 'Heavy_Duty_Ramp_w_Flap'], 
+    superduty: ['Heavy Duty Ramp w/ Flap', 'Heavy_Duty_Ramp_w_Flap'],
     rampdropjacks: ['Heavy Duty Ramp w/ Flap', 'Heavy_Duty_Ramp_w_Flap']
 }
 
@@ -190,22 +190,22 @@ const FRONT_STYLE_ADDON_MESH_MAP = {
 
 // ── Shell color textures: config selectedColor → BaseColor file ──────────────
 const SHELL_TEXTURES = {
-    white:            '/Materials/White_Shell_BaseColor.jpg',
+    white: '/Materials/White_Shell_BaseColor.jpg',
     orangeconcession: '/Materials/Orange Concession_Shell_BaseColor.jpg',
-    sierra:           '/Materials/Arizona Beige_Shell_BaseColor.jpg',
-    electricblue:     '/Materials/Deep Blue_Shell_BaseColor.jpg',
-    red:              '/Materials/Red_Shell_BaseColor.jpg',
-    charcolgrey:      '/Materials/Charcoal Gray_Shell_BaseColor.jpg',
-    black:            '/Materials/Black_Shell_BaseColor.jpg',
-    matteblack:       '/Materials/Black_Shell_BaseColor.jpg',
-    electricgreen:    '/Materials/Electric Green_Shell_BaseColor.jpg',
-    indigoblue:       '/Materials/Indigo Blue_Shell_BaseColor.jpg',
-    silver:           '/Materials/Silver Frost_Shell_BaseColor.jpg',
-    yellow:           '/Materials/Penske Yellow_Shell_BaseColor.jpg',
-    penskeyellow2:    '/Materials/Penske Yellow 2_Shell_BaseColor.jpg',
-    pewter:           '/Materials/Pewter_Shell_BaseColor.jpg',
-    brandywine:       '/Materials/Barandywine_Shell_BaseColor.jpg',
-    orange:           '/Materials/Orange_Shell_BaseColor.jpg',
+    sierra: '/Materials/Arizona Beige_Shell_BaseColor.jpg',
+    electricblue: '/Materials/Deep Blue_Shell_BaseColor.jpg',
+    red: '/Materials/Red_Shell_BaseColor.jpg',
+    charcolgrey: '/Materials/Charcoal Gray_Shell_BaseColor.jpg',
+    black: '/Materials/Black_Shell_BaseColor.jpg',
+    matteblack: '/Materials/Black_Shell_BaseColor.jpg',
+    electricgreen: '/Materials/Electric Green_Shell_BaseColor.jpg',
+    indigoblue: '/Materials/Indigo Blue_Shell_BaseColor.jpg',
+    silver: '/Materials/Silver Frost_Shell_BaseColor.jpg',
+    yellow: '/Materials/Penske Yellow_Shell_BaseColor.jpg',
+    penskeyellow2: '/Materials/Penske Yellow 2_Shell_BaseColor.jpg',
+    pewter: '/Materials/Pewter_Shell_BaseColor.jpg',
+    brandywine: '/Materials/Barandywine_Shell_BaseColor.jpg',
+    orange: '/Materials/Orange_Shell_BaseColor.jpg',
 }
 
 // ── Extended Triple Tongue: 2 mesh variants (one per front style) ───────────
@@ -218,6 +218,13 @@ const TONGUE_MESH_MAP = {
 }
 
 
+const getOverlayTriplanarScale = (overlay) => {
+    if (overlay === 'coin') return 15
+    if (overlay === 'tile') return 2
+    if (overlay === 'plywood') return 1
+    return 5
+}
+
 export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, environment }) {
     const { invalidate } = useThree()
     const config = useConfigurator()
@@ -228,6 +235,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
     const isShortTrailer = parseFloat(config.length) < 24;
     const isShortTrailerForDoors = parseFloat(config.length) <= 16;
     const effectiveBathroom = config.bathroom || 'none';
+    const hasBathroom = effectiveBathroom !== 'none';
 
     let effectiveDriverDoor = isShortTrailerForDoors ? 'none' : (config.driverSideDoor || 'none')
     let effectivePassengerDoor = isShortTrailerForDoors ? 'none' : (config.passengerSideDoor || 'none')
@@ -237,7 +245,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
     const hideLShape = hasSinkForLShape || hasBaseCabinetForLShape;
     const lShapeActive = config.lShapeCounter && !hideLShape;
 
-    let hasCabinet = config.cabinets?.includes('frontbase36') 
+    let hasCabinet = config.cabinets?.includes('frontbase36')
     if (config.sinkPackage === 'sink' || lShapeActive || config.genDoor || (config.cabinets?.includes('wallrun36') && !isShortTrailer && effectiveDriverDoor === 'none')) {
         hasCabinet = false;
     }
@@ -280,9 +288,38 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
     const { scene: windowsScene } = useGLTF(PATHS.windows)
 
     const shellTextures = useTexture(SHELL_TEXTURES)
-    const simpleNoise   = useTexture('/Materials/Simple_Noise.png')
+    const simpleNoise = useTexture('/Materials/Simple_Noise.png')
     const normalMap = useTexture('/Materials/Metallic_Grates_Normal.png')
-    
+
+    const applyPaintedColorFinish = useCallback((baseMat, colorId, fallbackHex = '#ffffff', swapYAxes = false, options = {}) => {
+        const { envMapIntensity, indirectFill = 0.0 } = options
+        const colorOpt = COLOR_OPTIONS.find(c => c.id === colorId)
+        const hex = colorOpt ? colorOpt.color : fallbackHex
+        const isMatte = colorId === 'matteblack'
+        let tintedMat = baseMat.clone()
+        const tex = shellTextures[colorId]
+        if (tex) {
+            tex.colorSpace = THREE.SRGBColorSpace
+            tex.flipY = false
+            tex.wrapS = THREE.RepeatWrapping
+            tex.wrapT = THREE.RepeatWrapping
+            tex.needsUpdate = true
+            tintedMat.map = tex
+            tintedMat.color = new THREE.Color(0xffffff)
+        } else {
+            tintedMat.map = null
+            tintedMat.color.set(hex)
+        }
+        tintedMat.metalness = 0.0
+        tintedMat.normalMap = simpleNoise
+        tintedMat.normalScale = new THREE.Vector2(0.07, 0.07)
+        tintedMat.roughness = isMatte ? 0.85 : 0.05
+        if (envMapIntensity !== undefined) tintedMat.envMapIntensity = envMapIntensity
+        tintedMat = patchTriplanarMaterial(tintedMat, 0.06, swapYAxes, indirectFill)
+        tintedMat.needsUpdate = true
+        return tintedMat
+    }, [shellTextures, simpleNoise])
+
     normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping
     normalMap.colorSpace = THREE.NoColorSpace
     normalMap.needsUpdate = true
@@ -297,17 +334,17 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         concessionWidthIn: parseInt(config.concessionWidth) || 72,
         concessionHeightIn: parseInt(config.concessionHeight) || 36
     })
-    const targetRef = useRef({ 
-        widthFt, 
-        lengthFt, 
-        heightFt, 
+    const targetRef = useRef({
+        widthFt,
+        lengthFt,
+        heightFt,
         awningFt: config.awning && config.awning.length > 0 ? parseInt(config.awning[0].match(/\d+/)?.[0] || '18') : 18
     })
     const dirtyRef = useRef(true)
     const activeScenesRef = useRef([])
     const dRingPair1OffsetRef = useRef(0)
     const dRingPair2OffsetRef = useRef(0)
-    
+
     // Force a re-render after initial mount to bypass WebGL first-frame texture upload bugs
     const [isMounted, setIsMounted] = useState(false);
     useEffect(() => {
@@ -330,13 +367,13 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         const allScenes = { base, baseMeshes, frontStyle, rearDoors, sideDoors, extFinish, tongue, cabinetsGLB, awning, bathroom, spoiler, gullwingDoor, escapeDoorScene, concessionDoorScene, axleConfig, axle, wheels, addons, cargo, sinkScene }
         Object.entries(allScenes).forEach(([sceneName, scene]) => {
             if (!scene) return;
-            
+
             // Fix Blender hierarchy for Addons (AC unit parenting vents)
             if (sceneName === 'addons') {
                 const meshesToUnparent = [
-                    'Non-Powered_Roof_Vent', 
-                    'AC_Unit', 
-                    'Mini_Split_AC', 
+                    'Non-Powered_Roof_Vent',
+                    'AC_Unit',
+                    'Mini_Split_AC',
                     'Aluminum_Sidewall_Vents',
                     '110V Receptacle (15 AMP)',
                     '110V GFI Receptacle (20 AMP) V-Nose',
@@ -356,7 +393,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
             scene.traverse(child => {
                 if (!child.isMesh) return
-                
+
                 // Hide proxy meshes
                 if (child.name.toLowerCase().includes('proxy')) {
                     child.visible = false;
@@ -375,15 +412,15 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 const mats = Array.isArray(child.material)
                     ? child.material.map(m => m.name || '(unnamed)')
                     : [child.material?.name || '(unnamed)']
-                if (sceneName === 'wheels') {
-                    // console.log(`[DEBUG ${sceneName}] mesh: "${child.name}" | materials: [${mats.join(', ')}] | userData:`, JSON.parse(JSON.stringify(child.userData)))
-                }
-                if (sceneName === 'cabinetsGLB' && child.name.toLowerCase().includes('tool')) {
-                    console.log(`[DEBUG CABINET TOOLBOX] mesh: "${child.name}" | materials: [${mats.join(', ')}]`, child.material);
-                }
-                if (sceneName === 'rearDoors') {
-                    console.log(`[DEBUG rearDoors mesh available] "${child.name}" | materials: [${mats.join(', ')}]`);
-                }
+                // if (sceneName === 'wheels') {
+                //     // console.log(`[DEBUG ${sceneName}] mesh: "${child.name}" | materials: [${mats.join(', ')}] | userData:`, JSON.parse(JSON.stringify(child.userData)))
+                // }
+                // if (sceneName === 'cabinetsGLB' && child.name.toLowerCase().includes('tool')) {
+                //     console.log(`[DEBUG CABINET TOOLBOX] mesh: "${child.name}" | materials: [${mats.join(', ')}]`, child.material);
+                // }
+                // if (sceneName === 'rearDoors') {
+                //     console.log(`[DEBUG rearDoors mesh available] "${child.name}" | materials: [${mats.join(', ')}]`);
+                // }
             })
         })
     }, [base, baseMeshes, frontStyle, rearDoors, sideDoors, extFinish, tongue, cabinetsGLB, awning, bathroom, spoiler, gullwingDoor, escapeDoorScene, concessionDoorScene, axleConfig, axle, wheels, addons, cargo])
@@ -409,9 +446,9 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 }
                 currentNode = currentNode.parent
             }
-            
+
             let isScaledMesh = customBaseScale !== null
-            
+
             const mats = Array.isArray(child.material) ? child.material : [child.material]
             const needsUvScale = mats.some(mat => {
                 const normalized = mat?.name?.replace(/[\s_]+/g, '').toLowerCase() || ''
@@ -440,18 +477,18 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             const sizes = [sizeX, sizeY, sizeZ].sort((a, b) => b - a)
             const distX = sizes[0]
             const distY = sizes[1]
-            
+
             // This is the base scale from your Blender material's Mapping node
             // Tweak this number if the texture is globally too small or large
-            let baseScale = 10.0 
+            let baseScale = 10.0
             if (isScaledMesh) {
                 baseScale = customBaseScale
                 // console.log(`[DEBUG UV SCALE] Matched Scaled Mesh: ${child.name}, Setting baseScale: ${baseScale}`);
             }
-            
+
             const scaleX = distX / 2.02
-            const scaleY = distY / 1.92 
-            
+            const scaleY = distY / 1.92
+
             if (isScaledMesh) {
                 // console.log(`[DEBUG UV SCALE] ${child.name} - scaleX: ${scaleX}, scaleY: ${scaleY}, distX: ${distX}, distY: ${distY}`);
             }
@@ -542,18 +579,18 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
                     // default to triplanar for all shell materials to ensure consistency
                     const useTriplanar = true
-                    
+
 
                     if (useTriplanar && !isDecal) {
                         // Clone base material preserving GLB PBR properties, then patch shader
                         const base = mat.clone()
                         const isMatte = config.selectedColor === 'matteblack';
-                        base.map         = texture
-                        base.color       = new THREE.Color(0xffffff)
-                        base.metalness   = 0.0
-                        base.normalMap   = simpleNoise
+                        base.map = texture
+                        base.color = new THREE.Color(0xffffff)
+                        base.metalness = 0.0
+                        base.normalMap = simpleNoise
                         base.normalScale = new THREE.Vector2(0.07, 0.07)
-                        base.roughness   = isMatte ? 0.85 : 0.05
+                        base.roughness = isMatte ? 0.85 : 0.05
                         const patched = patchTriplanarMaterial(base, 0.06)
                         if (isArray) child.material[i] = patched
                         else child.material = patched
@@ -567,12 +604,12 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                             next.color.set(isBlackout ? '#1a1a1a' : shellHex)
                         } else {
                             const isMatte = config.selectedColor === 'matteblack';
-                            next.map         = texture
-                            next.color       = new THREE.Color(0xffffff)
-                            next.metalness   = 0.0
-                            next.normalMap   = simpleNoise
+                            next.map = texture
+                            next.color = new THREE.Color(0xffffff)
+                            next.metalness = 0.0
+                            next.normalMap = simpleNoise
                             next.normalScale = new THREE.Vector2(0.07, 0.07)
-                            next.roughness   = isMatte ? 0.85 : 0.05
+                            next.roughness = isMatte ? 0.85 : 0.05
                         }
                         if (isArray) child.material[i] = next
                         else child.material = next
@@ -596,16 +633,16 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         normalMap.wrapT = THREE.RepeatWrapping
         normalMap.needsUpdate = true  // reupload texture with new wrap/colorSpace to GPU
 
-        
+
 
         const applyGrates = (child, mat, i, isArray, isDecal, isUvScale) => {
             const base = mat.clone()
             if (!isDecal) {
-                base.normalMap   = normalMap
+                base.normalMap = normalMap
                 base.normalScale = new THREE.Vector2(1.0, -1.0)
-                base.metalness   = 1
-                base.roughness   = 0.1
-                
+                base.metalness = 1
+                base.roughness = 0.1
+
                 let finalMat = base;
                 if (!isUvScale) {
                     finalMat = patchTriplanarMaterial(base, 10);
@@ -615,13 +652,13 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     scaledNormal.needsUpdate = true;
                     finalMat.normalMap = scaledNormal;
                 }
-                
+
                 finalMat.needsUpdate = true
                 if (isArray) child.material[i] = finalMat
                 else child.material = finalMat
             } else {
-                base.metalness   = 1
-                base.roughness   = 0.1
+                base.metalness = 1
+                base.roughness = 0.1
                 if (isArray) child.material[i] = base
                 else child.material = base
             }
@@ -645,10 +682,10 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     let normalized = mat.name?.replace(/[\s_]+/g, '').toLowerCase()
                     const isDecal = normalized.endsWith('decal')
                     if (isDecal) normalized = normalized.slice(0, -5)
-                    
+
                     if (normalized === 'metallicgrates' || normalized === 'metallicgratesuvscale' || normalized === 'matatp' || normalized === 'matatpuvscale') {
                         const isUvScale = normalized === 'metallicgratesuvscale' || normalized === 'matatpuvscale';
-                        
+
                         // Fix material mutation bug: cache the original GLB material
                         if (!child.userData.origMatsAtp) child.userData.origMatsAtp = {};
                         if (!child.userData.origMatsAtp[i]) {
@@ -662,12 +699,12 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                                 originalMat = applyMaterialDef(originalMat.clone(), origDef, staticTextures);
                             }
                         }
-                        
+
                         let overrideDef = null;
                         // Avoid applying exterior protection materials to the interior floor or ceiling
                         const nameLower = child.name.toLowerCase();
                         const isInterior = nameLower.includes('interior') || nameLower.includes('floor') || nameLower.includes('cealing');
-                        
+
                         if (!isInterior && !isDecal) {
                             if (config.protectionType === 'anodized') {
                                 overrideDef = MATERIAL_DEFS_NORM.get('atpanodized');
@@ -686,7 +723,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                                     if (config.protectionType === 'coloredmetal') {
                                         const shellColor = (config.selectedColor || 'white').toLowerCase();
                                         const matchedTexture = shellTextures[shellColor];
-                                        
+
                                         if (matchedTexture) {
                                             newMat.map = matchedTexture;
                                             newMat.color.setHex(0xffffff); // Ensure base color doesn't tint the texture
@@ -722,7 +759,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                             }
                         } else {
                             // Removed incorrect color overrides for Side_Panel_ATP
-                            
+
                             applyGrates(child, originalMat, i, isArray, isDecal, isUvScale);
 
                             // Sync decal colors with the selected protection type
@@ -789,7 +826,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
                     // MAT_WheelCover: Always keep ATP texture
                     let next = original.clone()
-                    
+
                     // Increase scale for corvette fender
                     const isCorvette = child.name.toLowerCase().includes('corvette');
                     const repeatScale = isCorvette ? 5 : 20;
@@ -800,8 +837,8 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     scaledNormal.needsUpdate = true;
                     next.normalMap = scaledNormal;
                     next.normalScale = new THREE.Vector2(1.0, 1.0);
-                    next.metalness   = 1;
-                    next.roughness   = 0.1;
+                    next.metalness = 1;
+                    next.roughness = 0.1;
 
                     next.needsUpdate = true
                     if (isArray) child.material[i] = next
@@ -820,13 +857,13 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
     // ── Apply Rim material to MAT_Rim based on wheel selection ───────────────
     useEffect(() => {
         let rimMatName = config.wheelType === 'spideraluminum' ? 'aluminiumradialrim'
-                       : config.wheelType === 'blacksteel' ? 'blacksteelwheelrim' 
-                       : 'standardsilverrim'
+            : config.wheelType === 'blacksteel' ? 'blacksteelwheelrim'
+                : 'standardsilverrim'
 
         const def = MATERIAL_DEFS_NORM.get(rimMatName)
         // console.log('[DEBUG RIMS] wheelType:', config.wheelType, '| rimMatName:', rimMatName)
         // console.log('[DEBUG RIMS] def found:', !!def, def)
-        
+
         if (!def) return
 
         let rimMeshesFound = 0;
@@ -839,10 +876,10 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     if (!mat) return
                     const normalized = mat.name?.replace(/[\s_]+/g, '').toLowerCase()
                     if (normalized !== 'matrim') return
-                    
+
                     rimMeshesFound++;
                     // console.log(`[DEBUG RIMS] Mesh: ${child.name} | Original mat: ${mat.name}`);
-                    
+
                     let next = applyMaterialDef(mat, def, staticTextures)
                     next.side = THREE.DoubleSide
                     next.needsUpdate = true
@@ -894,17 +931,15 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     const isFloor = normalized === 'matinteriorflooring'
                     const isWheelWell = normalized.startsWith('matwheelswells') || normalized.includes('wheelswells')
                     if (!isFloor && !isWheelWell) return
-                    
+
                     const targetDef = isWheelWell ? wheelWellDef : def
                     let next = applyMaterialDef(mat, targetDef, staticTextures)
-                    
-                    let scale = 5
+
                     const activeOverlay = isWheelWell && config.atpWheelWells ? 'atp' : config.floorOverlay
-                    if (activeOverlay === 'coin') scale = 15
-                    else if (activeOverlay === 'tile') scale = 2
-                    
+                    const scale = getOverlayTriplanarScale(activeOverlay)
+
                     next = patchTriplanarMaterial(next, scale)
-                    
+
                     next.needsUpdate = true
 
                     if (isArray) child.material[i] = next
@@ -941,14 +976,22 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     if (!mat) return
                     const normalized = mat.name?.replace(/[\s_]+/g, '').toLowerCase()
                     if (normalized !== 'matinteriorcealing') return
-                    
-                    let next = applyMaterialDef(mat, def, staticTextures)
-                    
-                    const nameLower = child.name.toLowerCase()
-                    const scaleValue = ceilMatName === 'atpinteriorcealing' ? 5 : 1
-                    next = patchTriplanarMaterial(next, scaleValue, true)
-                    
-                    next.needsUpdate = true
+
+                    if (!child.userData.origMatsCeil) child.userData.origMatsCeil = {}
+                    if (!child.userData.origMatsCeil[i]) child.userData.origMatsCeil[i] = mat.clone()
+                    const baseOrigMat = child.userData.origMatsCeil[i]
+
+                    let next = applyMaterialDef(baseOrigMat, def, staticTextures)
+                    if (config.ceiling === 'white_metal_ceiling') {
+                        next = applyPaintedColorFinish(next, config.ceilingColor || 'pewter', '#8f9296', false, {
+                            envMapIntensity: 0.25,
+                            indirectFill: 0.4,
+                        })
+                    } else {
+                        const scaleValue = ceilMatName === 'atpinteriorcealing' ? 5 : 1
+                        next = patchTriplanarMaterial(next, scaleValue, true)
+                        next.needsUpdate = true
+                    }
 
                     if (isArray) child.material[i] = next
                     else child.material = next
@@ -956,7 +999,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             })
         })
         invalidate()
-    }, [config.ceiling, base, baseMeshes, frontStyle, rearDoors, sideDoors, extFinish, tongue, cabinetsGLB, awning, bathroom, spoiler, gullwingDoor, escapeDoorScene, concessionDoorScene, sinkScene, windowsScene, axleConfig, axle, wheels, addons, cargo, staticTextures, invalidate])
+    }, [config.ceiling, config.ceilingColor, applyPaintedColorFinish, base, baseMeshes, frontStyle, rearDoors, sideDoors, extFinish, tongue, cabinetsGLB, awning, bathroom, spoiler, gullwingDoor, escapeDoorScene, concessionDoorScene, sinkScene, windowsScene, axleConfig, axle, wheels, addons, cargo, staticTextures, invalidate])
 
     // ── Apply Wall material to MAT_Interior_Walls ───────────────
     useEffect(() => {
@@ -984,13 +1027,21 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     if (!mat) return
                     const normalized = mat.name?.replace(/[\s_]+/g, '').toLowerCase()
                     if (normalized !== 'matinteriorwalls') return
-                    
-                    let next = applyMaterialDef(mat, def, staticTextures)
-                    
-                    const nameLower = child.name.toLowerCase()
-                    next = patchTriplanarMaterial(next)
-                    
-                    next.needsUpdate = true
+
+                    if (!child.userData.origMatsWalls) child.userData.origMatsWalls = {}
+                    if (!child.userData.origMatsWalls[i]) child.userData.origMatsWalls[i] = mat.clone()
+                    const baseOrigMat = child.userData.origMatsWalls[i]
+
+                    let next = applyMaterialDef(baseOrigMat, def, staticTextures)
+                    if (config.walls === 'white_metal_walls') {
+                        next = applyPaintedColorFinish(next, config.wallColor || 'pewter', '#8f9296', false, {
+                            envMapIntensity: 0.4,
+                            indirectFill: 0.2,
+                        })
+                    } else {
+                        next = patchTriplanarMaterial(next)
+                        next.needsUpdate = true
+                    }
 
                     if (isArray) child.material[i] = next
                     else child.material = next
@@ -998,7 +1049,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             })
         })
         invalidate()
-    }, [config.walls, base, baseMeshes, frontStyle, rearDoors, sideDoors, extFinish, tongue, cabinetsGLB, awning, bathroom, spoiler, gullwingDoor, escapeDoorScene, concessionDoorScene, sinkScene, windowsScene, axleConfig, axle, wheels, addons, cargo, staticTextures, invalidate])
+    }, [config.walls, config.wallColor, applyPaintedColorFinish, base, baseMeshes, frontStyle, rearDoors, sideDoors, extFinish, tongue, cabinetsGLB, awning, bathroom, spoiler, gullwingDoor, escapeDoorScene, concessionDoorScene, sinkScene, windowsScene, axleConfig, axle, wheels, addons, cargo, staticTextures, invalidate])
 
     // ── Apply all standard materials driven by material_data.json ────────────
     // Only MAT_Shell, Metallic Grates, MAT_WheelCover, MAT_Rim remain special.
@@ -1011,7 +1062,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         allScenes.forEach(scene => {
             const isGooseneckScene = (scene === frontStyle) && config.frontStyle && config.frontStyle.toLowerCase().includes('gooseneck');
             const isCabinetsScene = (scene === cabinetsGLB);
-            
+
             scene.traverse(child => {
                 if (!child.isMesh) return
                 const isArray = Array.isArray(child.material)
@@ -1028,7 +1079,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     if (isToolboxMesh) {
                         const rawNorm = normMatName(originalMat.name);
                         let toolboxMat = originalMat.clone();
-                        
+
                         if (rawNorm.includes('red')) {
                             // Red trim
                             const redTex = staticTextures[pathToKey('/Materials/Red_Base_color.jpg')];
@@ -1073,18 +1124,18 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                         toolboxMat.transparent = false;
                         toolboxMat.opacity = 1.0;
                         toolboxMat.needsUpdate = true;
-                        
+
                         if (isArray) child.material[i] = toolboxMat;
                         else child.material = toolboxMat;
                         return;
                     }
                     const normOrig = normMatName(originalMat.name);
                     let mappedName = getBlackoutMapped(normOrig);
-                    
+
                     // MAT_Cabinets_Countertop:
                     // Apply Cabinet_Countertop material (remove chrome)
-                    const isCountertop = mappedName === 'matcabinetscountertop' || 
-                        normOrig.startsWith('matcabinetscountertop') || 
+                    const isCountertop = mappedName === 'matcabinetscountertop' ||
+                        normOrig.startsWith('matcabinetscountertop') ||
                         normOrig.includes('cabinetscountertop') ||
                         normOrig.includes('cabinetcountertop') ||
                         child.name.toLowerCase().includes('countertop') ||
@@ -1139,30 +1190,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                         const effectiveColorId = config.cabinetColor === 'exterior'
                             ? (config.selectedColor || 'black')
                             : (config.cabinetColor || 'black');
-                        const cabinetColorOpt = COLOR_OPTIONS.find(c => c.id === effectiveColorId);
-                        const cabinetHex = cabinetColorOpt ? cabinetColorOpt.color : '#1a1a1a';
-                        const isMatte = effectiveColorId === 'matteblack';
-                        let tintedMat = baseMat.clone();
-                        const cabinetTex = shellTextures[effectiveColorId];
-                        if (cabinetTex) {
-                            cabinetTex.colorSpace = THREE.SRGBColorSpace;
-                            cabinetTex.flipY = false;
-                            cabinetTex.wrapS = THREE.RepeatWrapping;
-                            cabinetTex.wrapT = THREE.RepeatWrapping;
-                            cabinetTex.needsUpdate = true;
-                            tintedMat.map = cabinetTex;
-                            tintedMat.color = new THREE.Color(0xffffff);
-                        } else {
-                            tintedMat.map = null;
-                            tintedMat.color.set(cabinetHex);
-                        }
-                        tintedMat.metalness = 0.0;
-                        tintedMat.normalMap = simpleNoise;
-                        tintedMat.normalScale = new THREE.Vector2(0.07, 0.07);
-                        tintedMat.roughness = isMatte ? 0.85 : 0.05;
-                        tintedMat = patchTriplanarMaterial(tintedMat, 0.06);
-                        tintedMat.needsUpdate = true;
-                        return tintedMat;
+                        return applyPaintedColorFinish(baseMat, effectiveColorId, '#1a1a1a', false);
                     };
 
                     const isCabinetMeshOrScene = isCabinetsScene || child.name.toLowerCase().includes('cabinet');
@@ -1183,7 +1211,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     // Rear door interior surface materials (MAT_Rear_Door_ATP on Barn Door and Ramp, and Rubber_Flooring on Ramp):
                     // - When "ATP/RTP RAMP & FLAP" toggle is OFF: interior door surfaces use Plywood by default.
                     // - When "ATP/RTP RAMP & FLAP" toggle is ON: interior door surfaces reflect the trailer's floor finish (RTP / COIN / TILE / ATP).
-                    const isRearDoorSurface = mappedName === 'matreardooratp' || normOrig === 'matreardooratp' || 
+                    const isRearDoorSurface = mappedName === 'matreardooratp' || normOrig === 'matreardooratp' ||
                         ((child.name.toLowerCase().includes('ramp') || child.name.toLowerCase().includes('barn')) && (mappedName === 'rubberflooring' || normOrig === 'rubberflooring'));
 
                     if (isRearDoorSurface) {
@@ -1204,9 +1232,9 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                             }
                         }
                     }
-                    
+
                     const def = MATERIAL_DEFS_NORM.get(mappedName)
-                    
+
                     if (!def) {
                         if (mappedName === 'plywoodinteriorwalls' || mappedName === 'matreardooratp') {
                             console.warn(`[DEBUG REAR DOOR ATP] Missing def for "${mappedName}"!`);
@@ -1215,19 +1243,17 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                         else child.material = originalMat
                         return
                     }
-                    
+
                     let next = applyMaterialDef(originalMat, def, staticTextures)
-                    
+
                     // Match world UV/Triplanar scale to floor
                     if (isRearDoorSurface) {
-                        let scale = 5;
                         const activeOverlay = config.atpRamp ? config.floorOverlay : 'plywood';
-                        if (activeOverlay === 'coin') scale = 15;
-                        else if (activeOverlay === 'tile') scale = 2;
+                        const scale = getOverlayTriplanarScale(activeOverlay);
                         next = patchTriplanarMaterial(next, scale);
                         next.needsUpdate = true;
                     }
-                    
+
                     // Tint White_Ceremic cabinets by user's chosen cabinetColor or apply ATP material
                     if (isCabinetMeshOrScene && !isCabinetBlackout && (mappedName === 'whiteceremiccabinet' || mappedName === 'whiteceremic')) {
                         next = applyCabinetFinish(next);
@@ -1241,9 +1267,9 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                         next.map.wrapT = THREE.RepeatWrapping;
                         next.map.needsUpdate = true;
                     }
-                    
+
                     const isGooseneckMesh = isGooseneckScene || child.name.toLowerCase().includes('gooseneck');
-                    
+
                     if (normMatName(mat.name) === 'matstripes' && !isGooseneckMesh) {
                         // Custom patch for stripes: preserves vertical UV to fit the trim perfectly,
                         // and uses world X/Z for horizontal wrap to prevent stretching on resize.
@@ -1286,7 +1312,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         })
         invalidate()
     }, [
-        config.frontStyle, config.atpRamp, config.floorOverlay, staticTextures, shellTextures, simpleNoise, isBlackout, config.blackoutCabinetDoors, config.atpCabinets, config.cabinetColor, config.selectedColor,
+        config.frontStyle, config.atpRamp, config.floorOverlay, staticTextures, applyPaintedColorFinish, shellTextures, simpleNoise, isBlackout, config.blackoutCabinetDoors, config.atpCabinets, config.cabinetColor, config.selectedColor,
         base, baseMeshes, frontStyle, rearDoors, sideDoors, extFinish,
         tongue, cabinetsGLB, awning, bathroom, spoiler, gullwingDoor,
         escapeDoorScene, concessionDoorScene, sinkScene, windowsScene, axleConfig, axle, wheels, addons, cargo,
@@ -1340,7 +1366,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         // Menu Switch → selects the correct mesh from REAR_DOOR_MESH_MAP
         // Rear Door boolean (Group Input) → gates the entire output on/off
         const rearDoorMesh = REAR_DOOR_MESH_MAP[config.rampType] ?? REAR_DOOR_MESH_MAP.barndoors
-        
+
         const activeRearDoorMeshes = []
         if (config.rearDoor && rearDoorMesh) {
             if (Array.isArray(rearDoorMesh)) {
@@ -1349,7 +1375,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 activeRearDoorMeshes.push(rearDoorMesh)
             }
         }
-        
+
         // ATP Barn Door (size-driven) shown when double rear doors is selected and ATP protection is active
         const isAtpActive = config.protectionType === 'atp' && config.axleAtp !== false;
         if (config.rampType === 'doublereardoors' && isAtpActive) {
@@ -1357,7 +1383,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             activeRearDoorMeshes.push(`ATP Barn Door ${atpBarnSize}in`)
             activeRearDoorMeshes.push(`ATP_Barn_Door_${atpBarnSize}in`)
         }
-        
+
         BlenderNodes.switchMeshes(rearDoors, activeRearDoorMeshes)
 
         // ── Base Meshes: Escape Door condition ────────────────────────
@@ -1368,7 +1394,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         const baseInteriorR = baseMeshes.getObjectByName('Base_Interior_R') || baseMeshes.getObjectByName('Base Interior R')
         const leftWall = baseMeshes.getObjectByName('Left_Wall') || baseMeshes.getObjectByName('Left side wall Vanilla')
         const rightWall = baseMeshes.getObjectByName('Right_Wall') || baseMeshes.getObjectByName('Right side wall Vanilla')
-        
+
         const hideBaseInterior = config.escapeDoor === 'gullwing' || (config.concessionDoor && config.concessionDoor !== 'none');
         if (baseInterior) baseInterior.visible = !hideBaseInterior;
         if (baseInteriorL) baseInteriorL.visible = config.escapeDoor !== 'gullwing' && config.concessionDoor !== 'driver';
@@ -1498,7 +1524,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             allAddonMeshNames.forEach(n => {
                 const lower = n.toLowerCase();
                 if (!lower.includes('tongue') || !lower.includes('generator')) return;
-                
+
                 // Match the specific frontStyle variant (e.g. Extended V-Nose, Flat Front, V-Nose)
                 if (targetVariantToken === 'extended v-nose') {
                     if (lower.includes('extended')) activeAddonMeshes.push(n);
@@ -1576,7 +1602,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             // Use normGlb() to collapse both to '_' before comparing.
             const normGlb = s => s.replace(/[\s_]+/g, '_')
             const atpSize = config.protectionSize || '24'
-            
+
             // New unified ATP naming based on updated models:
             const expectedATP = `ATP_${panelPrefix}_${sideType}_GED_${atpSize}in`
 
@@ -1606,7 +1632,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             gullwingDoor.traverse(child => {
                 if (!child.isMesh) return;
                 const name = child.name;
-                
+
                 // 1. Main door meshes (could be split by material, e.g. _2, _3)
                 if (name.startsWith('Gullwing_Escape_Door') && !name.toLowerCase().includes('proxy')) {
                     activeGullwingMeshes.push(name);
@@ -1615,7 +1641,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     // process it and set child.userData.proxyActive = true
                     activeGullwingMeshes.push(name);
                 }
-                
+
                 // 2. Side Panel (handles suffixes like _1, _2 and exact Outliner names)
                 // e.g., "2X Non Spread Axle Angled Side For GED", "2X Spread Axle Corvette Fender Angled Side For GED", etc.
                 const cleanMesh = normGlb(name).toLowerCase();
@@ -1638,7 +1664,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                         activeGullwingMeshes.push(name);
                     }
                 }
-                
+
                 // 3. ATP (if enabled via config.axleAtp) — match against expectedATP or token matching for GED ATP
                 // Handles: "ATP 2X Non Spread Axle Angled Side GED 12in", "ATP 2X Spread Axle Corvette Fender Flat Side GED 24in",
                 // "ATP 2X Non Spread Axle Corvette Fender Flat Side 24in", etc.
@@ -1751,7 +1777,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
         // ── Interior Lighting (LIGHTS section) ──────────────────────────────
         // Debug: dump all mesh names in addons GLB so we can verify exact names
-        const lightRelatedMeshes = allAddonMeshNames.filter(n => 
+        const lightRelatedMeshes = allAddonMeshNames.filter(n =>
             /dome|panel|rope|light/i.test(n)
         )
         const genRelatedMeshes = allAddonMeshNames.filter(n =>
@@ -1777,7 +1803,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         // LED Rope Lighting
         if (config.ledRope) {
             activeAddonMeshes.push('LED_Rope_Light')
-            
+
             const LED_ROPE_EXTENSION_MAP = {
                 vnose24: 'LED_Rope_Light_Extension(V-Nose)',
                 flatfront: 'LED_Rope_Light_Extension(Flat_Front)',
@@ -1785,14 +1811,14 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 extendedvnose: 'LED_Rope_Light_Extension(Extended_V-Nose)',
                 gooseneck: 'LED_Rope_Light_Extension(Gooseneck)',
             }
-            
+
             let extMesh = LED_ROPE_EXTENSION_MAP[config.frontStyle]
             if (config.width === '8.5ftgn') {
                 extMesh = LED_ROPE_EXTENSION_MAP.gooseneck
             } else if (!extMesh) {
                 extMesh = LED_ROPE_EXTENSION_MAP.vnose24
             }
-            
+
             if (extMesh) {
                 activeAddonMeshes.push(extMesh)
             }
@@ -1842,7 +1868,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             // Push the mount mesh itself so it becomes visible (try both naming conventions to be safe)
             activeAddonMeshes.push('Spare Tire Mount');
             activeAddonMeshes.push('Spare_Tire_Mount');
-            
+
             // The actual spare tire mesh is now dynamically instanced in the render tree 
             // at the location of the 'Spare Tire Mount Socket' node.
         }
@@ -1862,7 +1888,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 activeAddonMeshes.push('110V Receptacle (15 AMP)');
             }
         }
-        
+
         const activeSinkMeshes = [];
         if (config.sinkPackage === 'sink') {
             const effectiveSinkFrontStyle = (config.width === '8.5ftgn' || (config.frontStyle && config.frontStyle.toLowerCase().includes('gooseneck'))) ? 'gooseneck' : config.frontStyle;
@@ -1878,7 +1904,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             // console.log('[DEBUG SINK] effectiveSinkFrontStyle:', effectiveSinkFrontStyle);
             // console.log('[DEBUG SINK] mapped sinkMeshName:', sinkMeshName);
             activeSinkMeshes.push(sinkMeshName);
-            
+
             // Also log if we can find this mesh across all scenes
             const allScenes = { base, baseMeshes, frontStyle, rearDoors, sideDoors, extFinish, tongue, cabinetsGLB, awning, bathroom, spoiler, gullwingDoor, escapeDoorScene, axleConfig, axle, wheels, addons, cargo, sinkScene }
             Object.entries(allScenes).forEach(([sceneName, scene]) => {
@@ -1892,7 +1918,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 }
             });
         }
-        
+
         if (sinkScene) {
             BlenderNodes.switchMeshes(sinkScene, activeSinkMeshes);
         }
@@ -1903,7 +1929,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 // console.log("[DEBUG] Non-Powered Roof Vent parent is:", vent.parent?.name)
             }
         }
-        
+
         // console.warn(`[DEBUG 3D] Final active addons meshes being sent to switchMeshes:`, activeAddonMeshes)
         BlenderNodes.switchMeshes(addons, activeAddonMeshes)
 
@@ -1931,24 +1957,24 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
         // 1. Main Cabinet (front base) — hidden when lShapeCounter or genDoor is on
         if (hasCabinet) {
-            activeCabinetMeshes.push(cabinetVariant.cabinet)
+            activeCabinetMeshes.push(hasBathroom ? 'Front Cabinet (Bathroom Cabin)' : cabinetVariant.cabinet)
         }
 
         // 2. Overhead Cabinet
         if (hasOverhead) {
-            activeCabinetMeshes.push(cabinetVariant.overhead)
+            activeCabinetMeshes.push(hasBathroom ? 'Front Overhead Cabinet (Bathroom Cabin)' : cabinetVariant.overhead)
         }
 
         // 3. Cabinet Toolbox Slot vs Toolbox insert (requires front base cabinet)
         if (hasCabinet) {
             if (hasToolbox) {
-                activeCabinetMeshes.push('Toolbox')
+                activeCabinetMeshes.push(hasBathroom ? 'Toolbox (Bathroom Cabin)' : 'Toolbox')
                 // Legacy fallback for old GLBs
-                activeCabinetMeshes.push('Cabinet_Toolbox')
+                if (!hasBathroom) activeCabinetMeshes.push('Cabinet_Toolbox')
             } else {
-                activeCabinetMeshes.push('Slot')
+                activeCabinetMeshes.push(hasBathroom ? 'Slot (Bathroom Cabin)' : 'Slot')
                 // Legacy fallback for old GLBs
-                activeCabinetMeshes.push(cabinetVariant.toolboxSlot)
+                if (!hasBathroom) activeCabinetMeshes.push(cabinetVariant.toolboxSlot)
             }
         }
 
@@ -1969,13 +1995,12 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
         // 6. Floor to Ceiling Cabinet
         const hasFullHeight = config.cabinets?.includes('fullheight') && !isShortTrailer;
-        const hasBathroom = effectiveBathroom !== 'none';
-        
+
         // Hide Floor to Ceiling Cabinet if bathroom is present
         if (hasFullHeight && !hasBathroom) {
             activeCabinetMeshes.push('Floor_to_Ceiling_Cabinet', 'Floor to Ceiling Cabinet');
         }
-        
+
         const allCabinetNames = [];
         cabinetsGLB.traverse(c => { if (c.isMesh) allCabinetNames.push(c.name) });
         // console.log('[DEBUG CABINETS] All cabinet meshes in GLB:', allCabinetNames);
@@ -1987,16 +2012,26 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         const activeBathroomMeshes = []
         if (effectiveBathroom !== 'none') {
             activeBathroomMeshes.push(frontStyleAddon?.bathroom || 'Bathroom Cabin V-Nose')
+            activeBathroomMeshes.push('Bathroom Cabin Proxy')
         }
 
         BlenderNodes.switchMeshes(bathroom, activeBathroomMeshes)
+        if (effectiveBathroom !== 'none' && bathroom) {
+            const bathProxyNames = []
+            bathroom.traverse((c) => {
+                if (c.isMesh && c.name.toLowerCase().includes('proxy')) {
+                    bathProxyNames.push({ name: c.name, visible: c.visible, proxyActive: c.userData?.proxyActive })
+                }
+            })
+            console.log('[BATH PROXY DEBUG] activeBathroomMeshes:', activeBathroomMeshes, 'found proxies:', bathProxyNames)
+        }
 
         // ── Cargo & Tie-Downs: Node Graph ──────────────────────────────────────
         // The E-Track and other tie downs are generated instances in Blender.
         // We select the baked GLB meshes directly (D-Rings / Airline tracking missing in GLB currently)
         // ── DEBUG LOGS FOR DRINGS ──
-  
-        
+
+
         const allCargoNames = [];
         cargo.traverse(child => {
             if (child.isMesh) allCargoNames.push(child.name);
@@ -2082,8 +2117,8 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         dRingPair2OffsetRef.current = dRingPair2OffsetX;
 
         const actualDistanceM = (-0.3195 + dRingPair2OffsetX) - (-4.1675 + dRingPair1OffsetX);
-        console.log(`[DEBUG DRINGS OBSTACLE] obstacleMesh: "${obstacleMeshName}", maxObstacleX (green line): ${maxObstacleX.toFixed(4)}m, margin: ${DRING_MARGIN_M.toFixed(4)}m, targetDringFrontX: ${(maxObstacleX + DRING_MARGIN_M).toFixed(4)}m, dRingPair1OffsetX: ${dRingPair1OffsetX.toFixed(4)}m`);
-        console.log(`[DEBUG DRINGS 10.5FT] Pair 1 Center: ${(-4.1675 + dRingPair1OffsetX).toFixed(4)}m | Pair 2 Center: ${(-0.3195 + dRingPair2OffsetX).toFixed(4)}m | Distance: ${actualDistanceM.toFixed(4)}m (${(actualDistanceM / 0.3048).toFixed(2)} ft)`);
+        // console.log(`[DEBUG DRINGS OBSTACLE] obstacleMesh: "${obstacleMeshName}", maxObstacleX (green line): ${maxObstacleX.toFixed(4)}m, margin: ${DRING_MARGIN_M.toFixed(4)}m, targetDringFrontX: ${(maxObstacleX + DRING_MARGIN_M).toFixed(4)}m, dRingPair1OffsetX: ${dRingPair1OffsetX.toFixed(4)}m`);
+        // console.log(`[DEBUG DRINGS 10.5FT] Pair 1 Center: ${(-4.1675 + dRingPair1OffsetX).toFixed(4)}m | Pair 2 Center: ${(-0.3195 + dRingPair2OffsetX).toFixed(4)}m | Distance: ${actualDistanceM.toFixed(4)}m (${(actualDistanceM / 0.3048).toFixed(2)} ft)`);
 
         if (dRingQty > 0) {
             cargo.traverse(child => {
@@ -2146,15 +2181,15 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         const axleCountStr = config.axleCount === 'triple' ? '3' : '2';
         const tireSizeStr = config.tireSize || '15';
         const lugStr = (config.lugType || '5lug').replace('lug', '');
-        
+
         let wheelStyleName = 'standardwheels';
         if (config.wheelType === 'spideraluminum') {
             wheelStyleName = 'spiderwheels';
         }
-        
+
         // Target normalized name: e.g. "162standardwheels5lug" or "162spiderwheels5lug"
         const targetWheelNorm = `${tireSizeStr}${axleCountStr}${wheelStyleName}${lugStr}lug`;
-        
+
         // Hide ALL tire/wheel meshes in the wheels scene.
         // Both the old "_Wheels_" static meshes and "_Inst" meshes are suppressed.
         // Tires are now rendered exclusively via DynamicMount + socket system.
@@ -2238,20 +2273,20 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             }
         })
 
-    // ── Awning ───────────────────────────────────────────────────────────
-    if (awning) {
-        const showAwning = config.awning?.length > 0;
-        awning.traverse(child => {
-            if (!child.isMesh) return;
-            if (child.name.toLowerCase().includes('proxy')) {
-                child.visible = true;
-                return;
-            }
-            child.visible = showAwning;
-        })
-    }
+        // ── Awning ───────────────────────────────────────────────────────────
+        if (awning) {
+            const showAwning = config.awning?.length > 0;
+            awning.traverse(child => {
+                if (!child.isMesh) return;
+                if (child.name.toLowerCase().includes('proxy')) {
+                    child.visible = true;
+                    return;
+                }
+                child.visible = showAwning;
+            })
+        }
 
-    // Signal that mesh visibility has been updated. generatedETracks depends on
+        // Signal that mesh visibility has been updated. generatedETracks depends on
         // visibilityVersion so it will recompute on the next render with correct .visible values.
         setVisibilityVersion(v => v + 1)
         invalidate()
@@ -2325,7 +2360,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
         const targetPrefix = `${tireSizeStr}in_${wheelStyleName}_Tire_${lugStr}-Lug_Inst`;
         let tireGroup = null;
-        
+
         wheels.traverse(child => {
             if (tireGroup) return;
             if (child.name === targetPrefix) {
@@ -2505,7 +2540,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 'Scissor_Jack_w_handle_R1_Socket', 'Scissor_Jack_w_handle_R2_Socket'
             ]);
         }
-        
+
         // console.log('[JackMounts] Looking for:', Object.keys(grouped).map(k => ({ mesh: k, sockets: Array.from(grouped[k].sockets) })));
 
         let foundNodes = 0;
@@ -2557,7 +2592,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         const nw = curr.widthFt + (tgt.widthFt - curr.widthFt) * LERP_SPEED
         const nl = curr.lengthFt + (tgt.lengthFt - curr.lengthFt) * LERP_SPEED
         const nh = curr.heightFt + (tgt.heightFt - curr.heightFt) * LERP_SPEED
-        
+
         const awningMatch = config.awning?.[0]?.match(/\d+/)
         const targetAwningFt = awningMatch ? parseInt(awningMatch[0]) : 18
         const na = curr.awningFt + (targetAwningFt - curr.awningFt) * LERP_SPEED
@@ -2574,14 +2609,14 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             Math.abs(na - curr.awningFt) > LERP_THRESHOLD ||
             Math.abs(ncw - curr.concessionWidthIn) > LERP_THRESHOLD ||
             Math.abs(nch - curr.concessionHeightIn) > LERP_THRESHOLD
-            
+
         if (activeScenesRef.current && activeScenesRef.current.length > 0) {
             const root = activeScenesRef.current[0].parent?.parent;
             if (root) {
                 root.userData.isAnimatingSize = moved;
             }
         }
-            
+
         if (!moved && !dirtyRef.current) {
             if (store.current.get('_needsBoundsUpdate')) {
                 activeScenesRef.current.forEach(scene => {
@@ -2598,7 +2633,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         }
 
         store.current.set('_needsBoundsUpdate', true);
-            
+
         dirtyRef.current = false
         animRef.current = { widthFt: nw, lengthFt: nl, heightFt: nh, awningFt: na, concessionWidthIn: ncw, concessionHeightIn: nch }
         const globalZCenter = store.current.get('_globalZCenter')
@@ -2615,7 +2650,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                         child.userData.origX = child.position.x;
                         child.userData.origZ = child.position.z;
                     }
-                    
+
                     let type = null;
                     if (child.name.includes('15×30_Vertical_Slider')) type = 'vertical';
                     else if (child.name.includes('50×30_Horizontal_Slider')) type = 'horizontal';
@@ -2632,15 +2667,15 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     }
                 }
             });
-            
+
             Object.values(sides).forEach(groups => {
                 const activeGroups = Object.values(groups);
                 if (activeGroups.length === 0) return;
 
                 activeGroups.sort((a, b) => a.origX - b.origX);
-                
+
                 const CONSTANT_GAP_M = 8 * IN_TO_M; // 8 inches constant gap between window edges
-                
+
                 activeGroups.forEach(group => {
                     let wBase = 0, sizeStr = '';
                     if (group.type === 'vertical') {
@@ -2650,11 +2685,11 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     } else if (group.type === 'egress') {
                         wBase = 30; sizeStr = config.windowSizes?.egress;
                     }
-                    
+
                     let maxTrueWidth = 0;
                     let avgCenterOffset = 0;
                     let count = 0;
-                    
+
                     group.children.forEach(child => {
                         if (child.geometry) {
                             if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
@@ -2666,15 +2701,15 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                             count++;
                         }
                     });
-                    
+
                     group.centerOffset = count > 0 ? avgCenterOffset / count : 0;
-                    
+
                     if (sizeStr) {
                         group.widthM = parseInt(sizeStr.split('x')[0]) * IN_TO_M;
                     } else {
                         group.widthM = wBase * IN_TO_M;
                     }
-                    
+
                     group.trueOrigCenterX = group.origX + group.centerOffset;
                 });
 
@@ -2682,17 +2717,17 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
                 activeGroups[0].targetCenterX = activeGroups[0].trueOrigCenterX;
                 for (let i = 1; i < activeGroups.length; i++) {
-                    const prev = activeGroups[i-1];
+                    const prev = activeGroups[i - 1];
                     const curr = activeGroups[i];
-                    
+
                     const requiredDistance = (prev.widthM + curr.widthM) / 2 + CONSTANT_GAP_M;
                     curr.targetCenterX = prev.targetCenterX + requiredDistance;
                 }
-                
+
                 const origCenter = (activeGroups[0].trueOrigCenterX + activeGroups[activeGroups.length - 1].trueOrigCenterX) / 2;
                 const newCenter = (activeGroups[0].targetCenterX + activeGroups[activeGroups.length - 1].targetCenterX) / 2;
                 const centerShift = newCenter - origCenter;
-                
+
                 // console.log(`[DEBUG WINDOWS] -- Layout for Side --`);
                 activeGroups.forEach(g => {
                     g.targetCenterX -= centerShift;
@@ -2721,7 +2756,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
                 child.updateWorldMatrix(true, false)
                 const we = child.matrixWorld.elements
-                
+
                 // Use a cached matrix to avoid memory allocation and GC lag every frame
                 if (!child.userData._invMat) child.userData._invMat = new THREE.Matrix4();
                 child.userData._invMat.copy(child.matrixWorld).invert();
@@ -2762,9 +2797,9 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                         narrowTrackOffset
                     });
                 }
-                
+
                 if (scene === concessionDoorScene) {
-                   // console.log(`[DEBUG CONCESSION] Applying deformations to ${child.name}. ncw: ${ncw}, nch: ${nch}`);
+                    // console.log(`[DEBUG CONCESSION] Applying deformations to ${child.name}. ncw: ${ncw}, nch: ${nch}`);
                     applyConcessionDoorDeformations({
                         geometry: child.geometry,
                         widthIn: ncw,
@@ -2774,7 +2809,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
                 if (scene === windowsScene) {
                     child.scale.set(1, 1, 1);
-                    
+
                     if (child.name.includes('15×30_Vertical_Slider') && config.windowSizes?.vertical) {
                         const [w, h] = config.windowSizes.vertical.split('x').map(Number);
                         applyWindowDeformations({
@@ -2812,7 +2847,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
         // ── Dynamically Generate E-Track ────────────────────────
         eTrackGroupRef.current.clear()
-        
+
         // E-Track quantity determines whether to show Pair 1 (qty === 1) or Pair 2 (qty > 1)
         const floorQty = (config.eTracks && typeof config.eTracks.floor === 'number') ? config.eTracks.floor : (config.tieDowns?.includes('floor') ? 1 : 0);
         const wallQty = (config.eTracks && typeof config.eTracks.wall === 'number') ? config.eTracks.wall : (config.tieDowns?.includes('wall') ? 1 : 0);
@@ -2853,7 +2888,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 if (isFloor) {
                     const isPair1 = clean.includes('pair1') || clean.includes('1pair');
                     const isPair2 = clean.includes('pair2') || clean.includes('2pair');
-                    console.log(`[ETRACK DEBUG] Found floor mesh: "${rawName}" | clean: "${clean}" | isPair1: ${isPair1} | isPair2: ${isPair2} | floorQty: ${floorQty}`);
+                    // console.log(`[ETRACK DEBUG] Found floor mesh: "${rawName}" | clean: "${clean}" | isPair1: ${isPair1} | isPair2: ${isPair2} | floorQty: ${floorQty}`);
                     if (isPair1 || isPair2) {
                         if (floorQty === 1 && isPair1) floorTemplates.push(child);
                         else if (floorQty >= 2 && (isPair1 || isPair2)) floorTemplates.push(child);
@@ -2870,7 +2905,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 if (isWall) {
                     const isPair1 = clean.includes('pair1') || clean.includes('1pair');
                     const isPair2 = clean.includes('pair2') || clean.includes('2pair');
-                    console.log(`[ETRACK DEBUG] Found wall mesh: "${rawName}" | clean: "${clean}" | isPair1: ${isPair1} | isPair2: ${isPair2} | wallQty: ${wallQty}`);
+                    // console.log(`[ETRACK DEBUG] Found wall mesh: "${rawName}" | clean: "${clean}" | isPair1: ${isPair1} | isPair2: ${isPair2} | wallQty: ${wallQty}`);
 
                     if (isPair1 || isPair2) {
                         if (wallQty === 1 && !isPair1) return;
@@ -2889,7 +2924,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                             if (rightPos.getZ(i) < 0) rightPos.setXYZ(i, NaN, NaN, NaN);
                         }
                         rightChild.geometry.computeBoundingBox();
-                        
+
                         const leftChild = child.clone();
                         leftChild.geometry = child.geometry.clone();
                         const leftPos = leftChild.geometry.attributes.position;
@@ -2897,7 +2932,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                             if (leftPos.getZ(i) > 0) leftPos.setXYZ(i, NaN, NaN, NaN);
                         }
                         leftChild.geometry.computeBoundingBox();
-                        
+
                         targetArray.push(leftChild, rightChild);
                     } else {
                         targetArray.push(child);
@@ -2933,7 +2968,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         const points = new Float32Array(count * 3)
         // Assume trailer array generates along -X from the Switch offset
         const startX = switchNode
-        
+
         for (let i = 0; i < count; i++) {
             points[i * 3] = startX - (i * stepSize)
             points[i * 3 + 1] = 0
@@ -2999,34 +3034,34 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 if (!child.userData?.proxyActive) return
 
                 child.updateWorldMatrix(true, false)
-                
+
                 // Compute bounding box manually to ignore stray vertices at local (0,0,0)
                 const pos = child.geometry.attributes.position;
                 const box = new THREE.Box3();
                 const v = new THREE.Vector3();
                 let validVertices = 0;
-                
+
                 for (let i = 0; i < pos.count; i++) {
                     v.set(pos.getX(i), pos.getY(i), pos.getZ(i));
                     v.applyMatrix4(child.matrixWorld);
-                    
+
                     // Ignore stray vertices that sit exactly at world (0,0,0) - the front bottom center
                     // which stretch the proxy box and cut out unintended sections of E-Track
                     if (Math.abs(v.x) < 0.05 && Math.abs(v.y) < 0.05 && Math.abs(v.z) < 0.05) {
                         continue;
                     }
-                    
+
                     box.expandByPoint(v);
                     validVertices++;
                 }
-                
+
                 // Fallback to standard bounding box if all vertices were at origin (unlikely)
                 if (validVertices === 0) {
                     child.geometry.computeBoundingBox();
                     box.copy(child.geometry.boundingBox).applyMatrix4(child.matrixWorld);
                 }
 
-                // console.log(`[PROXY DEBUG] Proxy "${child.name}" - BoundingBox X: [${box.min.x.toFixed(2)}, ${box.max.x.toFixed(2)}], Z: [${box.min.z.toFixed(2)}, ${box.max.z.toFixed(2)}]`);
+                console.log(`[PROXY DEBUG] Proxy "${child.name}" - BoundingBox X: [${box.min.x.toFixed(2)}, ${box.max.x.toFixed(2)}], Y: [${box.min.y.toFixed(2)}, ${box.max.y.toFixed(2)}], Z: [${box.min.z.toFixed(2)}, ${box.max.z.toFixed(2)}]`);
 
                 proxyGaps.push({
                     xMin: box.min.x, xMax: box.max.x,
@@ -3043,16 +3078,16 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             floorTemplates.forEach(floorTemplate => {
                 floorTemplate.updateWorldMatrix(true, false)
                 const wm = floorTemplate.matrixWorld
-                
+
                 const templateWorldPos = new THREE.Vector3().setFromMatrixPosition(wm)
-                const worldScaleX = Math.sqrt(wm.elements[0]*wm.elements[0] + wm.elements[1]*wm.elements[1] + wm.elements[2]*wm.elements[2])
+                const worldScaleX = Math.sqrt(wm.elements[0] * wm.elements[0] + wm.elements[1] * wm.elements[1] + wm.elements[2] * wm.elements[2])
                 const localXDirWorld = wm.elements[0] / (worldScaleX || 1)
 
                 let floorGeom = pointsGeometry
                 floorTemplate.geometry.computeBoundingBox()
                 const tb = floorTemplate.geometry.boundingBox
                 const floorBox = tb.clone().applyMatrix4(wm)
-                
+
                 // Floor doesn't need Z-filtering because the proxy is usually just above it, 
                 // but we DO need to make sure we don't cut floor E-track if the proxy is high up on the wall.
                 if (proxyGaps.length > 0) {
@@ -3071,9 +3106,9 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                         let inGap = false
                         for (const gap of proxyGaps) {
                             const xOverlap = instMax >= gap.xMin && instMin <= gap.xMax;
-                            const yOverlap = floorBox.max.y >= gap.yMin && floorBox.min.y <= gap.yMax;
+                            const yOverlap = floorBox.max.y + 0.15 >= gap.yMin && floorBox.min.y <= gap.yMax;
                             const zOverlap = floorBox.max.z >= gap.zMin && floorBox.min.z <= gap.zMax;
-                            
+
                             if (xOverlap && yOverlap && zOverlap) {
                                 inGap = true;
                                 break;
@@ -3100,8 +3135,8 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 })
                 // Apply clip transparency (alphaTest) to avoid OIT sorting issues on instanced mesh
                 const floorMats = Array.isArray(floorInstanced.material) ? floorInstanced.material : [floorInstanced.material]
-                floorMats.forEach(m => { 
-                    if (m) { 
+                floorMats.forEach(m => {
+                    if (m) {
                         ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'emissiveMap', 'aoMap'].forEach(mapName => {
                             if (m[mapName]) {
                                 m[mapName].magFilter = THREE.NearestMipmapNearestFilter;
@@ -3109,9 +3144,9 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                                 m[mapName].needsUpdate = true;
                             }
                         });
-                        m.transparent = false; 
-                        m.needsUpdate = true; 
-                    } 
+                        m.transparent = false;
+                        m.needsUpdate = true;
+                    }
                 })
                 eTrackGroupRef.current.add(floorInstanced)
             })
@@ -3125,30 +3160,29 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         if (smallTemplates.length > 0 && config.tieDowns?.includes('small')) {
             templatesToProcess.push(...smallTemplates);
         }
-        
+
         if (templatesToProcess.length > 0) {
             templatesToProcess.forEach((wallTemplate, wallIdx) => {
                 wallTemplate.updateWorldMatrix(true, false)
                 const wm = wallTemplate.matrixWorld
-                
+
                 const templateWorldPos = new THREE.Vector3().setFromMatrixPosition(wm)
-                const worldScaleX = Math.sqrt(wm.elements[0]*wm.elements[0] + wm.elements[1]*wm.elements[1] + wm.elements[2]*wm.elements[2])
+                const worldScaleX = Math.sqrt(wm.elements[0] * wm.elements[0] + wm.elements[1] * wm.elements[1] + wm.elements[2] * wm.elements[2])
                 const localXDirWorld = wm.elements[0] / (worldScaleX || 1)
 
                 wallTemplate.geometry.computeBoundingBox()
                 const wallBox = wallTemplate.geometry.boundingBox.clone().applyMatrix4(wm)
                 const trueWallWorldZ = (wallBox.min.z + wallBox.max.z) / 2
-                
+
                 const wallWorldZ = trueWallWorldZ
                 const wallProxyGaps = proxyGaps.filter(gap => {
                     if (templatesToProcess.length === 1) return true
-                    const proxyCenterZ = (gap.zMin + gap.zMax) / 2
                     const wallIsNearZero = Math.abs(wallWorldZ) < 0.05
-                    const match = wallIsNearZero ? true : (Math.sign(wallWorldZ) === Math.sign(proxyCenterZ))
-                    return match
+                    if (wallIsNearZero) return true
+                    return wallWorldZ > 0 ? gap.zMax > 0.1 : gap.zMin < -0.1
                 })
-                
-                // console.log(`[DEBUG ETRACK] Wall ${wallIdx}: worldZ=${wallWorldZ.toFixed(2)}. Found ${wallProxyGaps.length} gaps for this wall (out of ${proxyGaps.length} total).`, proxyGaps.map(g => ({ name: g.name, z: ((g.zMin+g.zMax)/2).toFixed(2) })));
+
+                console.log(`[DEBUG ETRACK] Wall ${wallIdx}: worldZ=${wallWorldZ.toFixed(2)}. Found ${wallProxyGaps.length} gaps for this wall (out of ${proxyGaps.length} total).`, proxyGaps.map(g => ({ name: g.name, xMin: g.xMin.toFixed(2), xMax: g.xMax.toFixed(2), zMin: g.zMin.toFixed(2), zMax: g.zMax.toFixed(2) })));
 
                 const isSmallTemplate = wallTemplate.name.includes('Small')
                 const targetPlacedCount = isSmallTemplate ? smallCount : count
@@ -3178,7 +3212,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                             const xOverlap = instMax >= gap.xMin && instMin <= gap.xMax;
                             const yOverlap = wallBox.max.y >= gap.yMin && wallBox.min.y <= gap.yMax;
                             const zOverlap = wallBox.max.z >= gap.zMin && wallBox.min.z <= gap.zMax;
-                            
+
                             if (xOverlap && yOverlap && zOverlap) {
                                 inGap = true;
                                 break;
@@ -3205,8 +3239,8 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 })
                 // Apply clip transparency (alphaTest) to avoid OIT sorting issues on instanced mesh
                 const wallMats = Array.isArray(wallInstanced.material) ? wallInstanced.material : [wallInstanced.material]
-                wallMats.forEach(m => { 
-                    if (m) { 
+                wallMats.forEach(m => {
+                    if (m) {
                         ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'emissiveMap', 'aoMap'].forEach(mapName => {
                             if (m[mapName]) {
                                 m[mapName].magFilter = THREE.NearestMipmapNearestFilter;
@@ -3214,20 +3248,20 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                                 m[mapName].needsUpdate = true;
                             }
                         });
-                        m.transparent = false; 
-                        m.needsUpdate = true; 
-                    } 
+                        m.transparent = false;
+                        m.needsUpdate = true;
+                    }
                 })
                 eTrackGroupRef.current.add(wallInstanced)
             })
         }
-        
+
         console.log(`[ETRACK DEBUG FINAL] Total meshes in eTrackGroupRef: ${eTrackGroupRef.current.children.length}`, eTrackGroupRef.current.children);
 
         // Clean up unneeded geometries to prevent memory leaks over time since this runs every frame during resize
         pointsGeometry.dispose()
         smallPointsGeometry.dispose()
-        
+
         // DEBUG: Check ATP_Flat_Panel_L_24in once
         if (extFinish && !window.hasLoggedATP) {
             window.hasLoggedATP = true;
@@ -3235,7 +3269,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             if (sidePanel) {
                 const box = new THREE.Box3().setFromObject(sidePanel);
                 // console.log('[DEBUG RENDER] ATP_Flat_Panel_L_24in visible:', sidePanel.visible, 'box min:', box.min, 'box max:', box.max, 'parent visible:', sidePanel.parent?.visible, 'material:', sidePanel.material);
-                
+
                 // Traverse up to find if any parent is hidden
                 let p = sidePanel.parent;
                 while (p) {
@@ -3258,7 +3292,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         jackMountsRefs.current.forEach(ref => {
             if (ref) ref.updateMatrices();
         });
-        
+
         if (moved) invalidate();
     })
 
@@ -3339,10 +3373,10 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     <primitive key={scene.uuid} object={scene} />
                 ))}
                 {spareTireData && (
-                    <WheelInstances 
+                    <WheelInstances
                         ref={spareTireMountRef}
-                        instMesh={spareTireData.tireGroup} 
-                        sockets={[spareTireData.socket]} 
+                        instMesh={spareTireData.tireGroup}
+                        sockets={[spareTireData.socket]}
                         relativeTo={addons}
                     />
                 )}

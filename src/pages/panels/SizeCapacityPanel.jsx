@@ -52,7 +52,7 @@ export default function SizeCapacityPanel({ activeSectionTitle }) {
   const selectedHeight = INTERIOR_HEIGHT_OPTIONS[heightIndex] ?? INTERIOR_HEIGHT_OPTIONS[0]
 
   const lengthFt = parseInt(length, 10)
-  
+
   const lengthPrice = getBaseTrailerPrice(width, length);
   const lengthBadge = lengthPrice > 0 ? `+$${lengthPrice.toLocaleString()}` : null;
 
@@ -148,20 +148,20 @@ export default function SizeCapacityPanel({ activeSectionTitle }) {
       {/* SPREAD AXLE W/ CORVETTE FENDERS */}
       {show('SPREAD AXLE W/ CORVETTE FENDERS') && (
         <div className="contents">
-        <OptionSection title="SPREAD AXLE W/ CORVETTE FENDERS">
-          <p className="text-gray-400 text-xs tracking-wider -mt-4 mb-4">
-            Auto Applies Torsion
-          </p>
-          <ToggleSwitch
-            label="Wider stance, Corvette-style fenders"
-            checked={spreadAxle}
-            onChange={(val) => {
-              setSpreadAxle(val);
-              setViewMode('EXTERIOR');
-            }}
-            price={axleCount === 'triple' ? 505 : 338}
-          />
-        </OptionSection>
+          <OptionSection title="SPREAD AXLE W/ CORVETTE FENDERS">
+            <p className="text-gray-400 text-xs tracking-wider -mt-4 mb-4">
+              Auto Applies Torsion
+            </p>
+            <ToggleSwitch
+              label="Wider stance, Corvette-style fenders"
+              checked={spreadAxle}
+              onChange={(val) => {
+                setSpreadAxle(val);
+                setViewMode('EXTERIOR');
+              }}
+              price={axleCount === 'triple' ? 505 : 338}
+            />
+          </OptionSection>
         </div>
       )}
 
@@ -248,29 +248,29 @@ export default function SizeCapacityPanel({ activeSectionTitle }) {
           {/* AXLE CAPACITY */}
           {(show('AXLE CAPACITY') || !activeSectionTitle) && (
             <div className="contents">
-            <div>
-              <h2 className="text-white font-medium text-[18px] lg:text-[20px] tracking-widest uppercase mb-2">AXLE CAPACITY</h2>
-              <PopularHint options={AXLE_CAPACITY_OPTIONS} className="mb-2" />
-              <p className="text-gray-400 text-xs tracking-wider mb-6">
-                6000lbs axle capacity for 26ft+.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {AXLE_CAPACITY_OPTIONS.map((opt) => (
-                  <OptionPill
-                    key={opt.id}
-                    label={opt.label}
-                    price={opt.price} badge={opt.badge}
-                    isStandard={opt.isStandard}
-                    isSelected={axleCapacity === opt.id}
-                    onClick={() => {
-                      setAxleCapacity(opt.id);
-                      setViewMode('EXTERIOR');
-                    }}
-                    packageBadge={getBadge(opt.id)}
-                  />
-                ))}
+              <div>
+                <h2 className="text-white font-medium text-[18px] lg:text-[20px] tracking-widest uppercase mb-2">AXLE CAPACITY</h2>
+                <PopularHint options={AXLE_CAPACITY_OPTIONS} className="mb-2" />
+                <p className="text-gray-400 text-xs tracking-wider mb-6">
+                  6000lbs axle capacity for 26ft+.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {AXLE_CAPACITY_OPTIONS.map((opt) => (
+                    <OptionPill
+                      key={opt.id}
+                      label={opt.label}
+                      price={opt.price} badge={opt.badge}
+                      isStandard={opt.isStandard}
+                      isSelected={axleCapacity === opt.id}
+                      onClick={() => {
+                        setAxleCapacity(opt.id);
+                        setViewMode('EXTERIOR');
+                      }}
+                      packageBadge={getBadge(opt.id)}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
             </div>
           )}
         </OptionSection>

@@ -4,7 +4,7 @@ export const PANEL_SECTIONS = {
   'INTERIOR': ['PIT PACK', 'FLOOR', 'FLOOR INSULATION', 'WALLS', 'WALL INSULATION', 'CEILING', 'CABINETS', 'WALL RUN', 'SPARE TIRE'],
   'SYSTEMS': ['ELECTRICAL', 'LIGHTS', 'CLIMATE CONTROL'],
   'LOADING': ['REAR ENTRANCE', 'SIDE DOOR', 'ESCAPE DOOR', 'WINDOWS', 'TIE DOWNS (MULTI-CHOICE)', 'ELECTRIC TONGUE JACK', 'STABILIZERS'],
-  'ADD-ONS': ['BATHROOM PACKAGES', 'WATER PACKAGE & SINK', 'CONCESSION DOOR', 'BASE ADDONS'],
+  'ADD-ONS': ['BATHROOM PACKAGES', 'CONCESSION DOOR', 'BASE ADDONS'],
 }
 
 export const TABS = [
@@ -18,8 +18,8 @@ export const TABS = [
 
 // Size & Capacity
 export const WIDTH_OPTIONS = [
-  { id: '7ft',    label: '7FT',     price: null,  note: "7' wide trailer" },
-  { id: '8.5ft',  label: '8.5FT',  price: null,  note: "8.5' wide trailer" },
+  { id: '7ft', label: '7FT', price: null, note: "7' wide trailer" },
+  { id: '8.5ft', label: '8.5FT', price: null, note: "8.5' wide trailer" },
   { id: '8.5ftgn', label: '8.5FT GOOSENECK', price: 9999, note: "8.5' gooseneck wide" },
 ];
 
@@ -44,9 +44,9 @@ export const FLOOR_FRAMING_OPTIONS = [
 ];
 
 export const FRAME_SIZE_OPTIONS = [
-  { id: '4in',  label: '4"',  isStandard: false, price: null, locked: true },
-  { id: '6in',  label: '6"',       isStandard: true },
-  { id: '8in',  label: '8"',       isStandard: false, price: null },
+  { id: '4in', label: '4"', isStandard: false, price: null, locked: true },
+  { id: '6in', label: '6"', isStandard: true },
+  { id: '8in', label: '8"', isStandard: false, price: null },
 ];
 
 export const AXLE_COUNT_OPTIONS = [
@@ -56,48 +56,48 @@ export const AXLE_COUNT_OPTIONS = [
 
 export const AXLE_SUSPENSION_OPTIONS = [
   { id: 'dropspring', label: 'LEAF SPRING', isStandard: false, price: null },
-  { id: 'torsion',    label: 'TORSION',     isStandard: true },
+  { id: 'torsion', label: 'TORSION', isStandard: true },
 ];
 
 export const AXLE_CAPACITY_OPTIONS = [
-  { id: '3500lb',  label: '3500LB',  isStandard: true },
-  { id: '6000lb',  label: '6000LB',  price: 999 },
-  { id: '7000lb',  label: '7000LB',  price: 1006 },
+  { id: '3500lb', label: '3500LB', isStandard: true },
+  { id: '6000lb', label: '6000LB', price: 999 },
+  { id: '7000lb', label: '7000LB', price: 1006 },
 ];
 
 export const INTERIOR_HEIGHT_OPTIONS = [
-  { id: '7ft0',  label: "7'0\"",  value: 0,  price: null, rate: 16 },
-  { id: '7ft6',  label: "7'6\"",  value: 1,  rate: 31, badge: '+$31/LFT' },
-  { id: '8ft0',  label: "8'0\"",  value: 2,  rate: 41, badge: '+$41/LFT' },
-  { id: '8ft6',  label: "8'6\"",  value: 3,  rate: 55, badge: '+$55/LFT' },
-  { id: '9ft0',  label: "9'0\"",  value: 4,  rate: 65, badge: '+$65/LFT' },
-  { id: '9ft6',  label: "9'6\"",  value: 5,  rate: 80, badge: '+$80/LFT' },
-  { id: '10ft0', label: "10'0\"", value: 6,  rate: 89, badge: '+$89/LFT' },
+  { id: '7ft0', label: "7'0\"", value: 0, price: null, rate: 16 },
+  { id: '7ft6', label: "7'6\"", value: 1, rate: 31, badge: '+$31/LFT' },
+  { id: '8ft0', label: "8'0\"", value: 2, rate: 41, badge: '+$41/LFT' },
+  { id: '8ft6', label: "8'6\"", value: 3, rate: 55, badge: '+$55/LFT' },
+  { id: '9ft0', label: "9'0\"", value: 4, rate: 65, badge: '+$65/LFT' },
+  { id: '9ft6', label: "9'6\"", value: 5, rate: 80, badge: '+$80/LFT' },
+  { id: '10ft0', label: "10'0\"", value: 6, rate: 89, badge: '+$89/LFT' },
 ];
 
 export const AXLE_OPTIONS = [
-  { id: 'baseatp',         label: 'BASE ATP',          isStandard: true },
-  { id: 'atpangledside',   label: 'ATP ANGLED SIDE',   price: 9999 },
-  { id: 'atpflatside',     label: 'ATP FLAT SIDE',     price: 9999 },
+  { id: 'baseatp', label: 'BASE ATP', isStandard: true },
+  { id: 'atpangledside', label: 'ATP ANGLED SIDE', price: 9999 },
+  { id: 'atpflatside', label: 'ATP FLAT SIDE', price: 9999 },
   { id: 'panelangledside', label: 'PANEL ANGLED SIDE', price: 9999 },
-  { id: 'panelflatside',   label: 'PANEL FLAT SIDE',   price: 9999 },
+  { id: 'panelflatside', label: 'PANEL FLAT SIDE', price: 9999 },
 ];
 
 export const AXLE_RATING_OPTIONS = [
   { id: '5200leafspring', label: '5200 lb Leaf Spring', isStandard: true },
-  { id: '5200torsion',    label: '5200 lb Torsion',     price: 9999 },
+  { id: '5200torsion', label: '5200 lb Torsion', price: 9999 },
   { id: '7000dropspring', label: '7000 lb Leaf Spring', price: 9999 },
-  { id: '7000torsion',    label: '7000 lb Torsion',     price: 9999 },
+  { id: '7000torsion', label: '7000 lb Torsion', price: 9999 },
   { id: '8000torsion16k', label: '8000 lb Torsion 16K', price: 9999 },
-  { id: '10000lbtandem',  label: '10,000 lb Tandem',   price: 9999 },
+  { id: '10000lbtandem', label: '10,000 lb Tandem', price: 9999 },
 ];
 
 // Exterior
 export const EXTERIOR_FINISH_OPTIONS = [
-  { 
-    id: 'blackout', 
-    label: 'BLACKOUT PACKAGE', 
-    price: 18, 
+  {
+    id: 'blackout',
+    label: 'BLACKOUT PACKAGE',
+    price: 18,
     badge: '+$18/LFT',
     subtext: 'Black trim, black ATP stoneguard, black ATP noseguard, black ATP fenders, black steel wheels'
   },
@@ -124,29 +124,29 @@ export const AWNING_OPTIONS = [
 ];
 
 export const COLOR_OPTIONS = [
-  { id: 'white',            label: 'WHITE',             color: '#ffffff',  image: '/white.png' },
-  { id: 'orangeconcession', label: 'ORANGE CONCESSION', color: '#e66b1e',  image: '/Orange.png' },
-  { id: 'sierra',           label: 'ARIZONA BEIGE',     color: '#c49a5a',  image: '/sahara desert.png' },
-  { id: 'electricblue',     label: 'DEEP BLUE',         color: '#183c6d',  image: '/electric blue.png' },
-  { id: 'red',              label: 'RED',               color: '#cf1a1a',  image: '/red.png' },
-  { id: 'charcolgrey',      label: 'CHARCOAL GRAY',     color: '#555b63',  image: '/charcol grey.png' },
-  { id: 'black',            label: 'BLACK',             color: '#1a1a1a',  image: '/black.png' },
-  { id: 'matteblack',       label: 'MATTE BLACK',       color: '#242424',  image: '/black.png' },
-  { id: 'electricgreen',    label: 'ELECTRIC GREEN',    color: '#1a8c2a',  image: '/electric green.png' },
-  { id: 'indigoblue',       label: 'INDIGO BLUE',       color: '#3f4aad',  image: '/indigo blue.png' },
-  { id: 'silver',           label: 'SILVER FROST',      color: '#b0b8c1',  image: '/Silver.png' },
-  { id: 'yellow',           label: 'PENSKE YELLOW',     color: '#c8a800',  image: '/Yellow.png' },
-  { id: 'penskeyellow2',    label: 'PENSKE YELLOW 2',   color: '#e29b1d',  image: '/Yellow.png' },
-  { id: 'pewter',           label: 'PEWTER',            color: '#8f9296',  image: '/pewter.svg' },
-  { id: 'brandywine',       label: 'BRANDYWINE',        color: '#7a1f30',  image: '/Brandy Wine.png' },
-  { id: 'orange',           label: 'ORANGE',            color: '#e07820',  image: '/Orange.png' },
+  { id: 'white', label: 'WHITE', color: '#ffffff', image: '/white.png' },
+  { id: 'orangeconcession', label: 'ORANGE CONCESSION', color: '#e66b1e', image: '/Orange.png' },
+  { id: 'sierra', label: 'ARIZONA BEIGE', color: '#c49a5a', image: '/sahara desert.png' },
+  { id: 'electricblue', label: 'DEEP BLUE', color: '#183c6d', image: '/electric blue.png' },
+  { id: 'red', label: 'RED', color: '#cf1a1a', image: '/red.png' },
+  { id: 'charcolgrey', label: 'CHARCOAL GRAY', color: '#555b63', image: '/charcol grey.png' },
+  { id: 'black', label: 'BLACK', color: '#1a1a1a', image: '/black.png' },
+  { id: 'matteblack', label: 'MATTE BLACK', color: '#242424', image: '/black.png' },
+  { id: 'electricgreen', label: 'ELECTRIC GREEN', color: '#1a8c2a', image: '/electric green.png' },
+  { id: 'indigoblue', label: 'INDIGO BLUE', color: '#3f4aad', image: '/indigo blue.png' },
+  { id: 'silver', label: 'SILVER FROST', color: '#b0b8c1', image: '/Silver.png' },
+  { id: 'yellow', label: 'PENSKE YELLOW', color: '#c8a800', image: '/Yellow.png' },
+  { id: 'penskeyellow2', label: 'PENSKE YELLOW 2', color: '#e29b1d', image: '/Yellow.png' },
+  { id: 'pewter', label: 'PEWTER', color: '#8f9296', image: '/pewter.svg' },
+  { id: 'brandywine', label: 'BRANDYWINE', color: '#7a1f30', image: '/Brandy Wine.png' },
+  { id: 'orange', label: 'ORANGE', color: '#e07820', image: '/Orange.png' },
 ];
 
 
 export const SIDE_DOOR_OPTIONS = [
-  { id: 'flatpanel',   label: 'FLAT PANEL',   isStandard: true },
-  { id: 'singledoor',  label: 'SINGLE DOOR',  price: 9999 },
-  { id: 'doubledoor',  label: 'DOUBLE DOOR',  price: 9999 },
+  { id: 'flatpanel', label: 'FLAT PANEL', isStandard: true },
+  { id: 'singledoor', label: 'SINGLE DOOR', price: 9999 },
+  { id: 'doubledoor', label: 'DOUBLE DOOR', price: 9999 },
 ]
 
 export const FRONT_STYLE_OPTIONS = [
@@ -163,8 +163,8 @@ export const FRONT_STYLE_NOTES = [
 
 
 export const ROOF_BUILD_OPTIONS = [
-  { 
-    id: 'onepieceroof', 
+  {
+    id: 'onepieceroof',
     label: 'ONE PIECE ALUMINUM ROOF',
     price: 18,
     badge: '+$18/LFT',
@@ -177,16 +177,16 @@ export const PROTECTION_TYPE_OPTIONS = [
 ];
 
 export const PROTECTION_SIZE_OPTIONS = [
-  { 
-    id: '12', 
-    label: '12"', 
+  {
+    id: '12',
+    label: '12"',
     price: 16,
     badge: '+$16/LFT',
     subtext: '12" ATP or colored metal band, sides and rear'
   },
-  { 
-    id: '24', 
-    label: '24"', 
+  {
+    id: '24',
+    label: '24"',
     price: 20,
     badge: '+$20/LFT',
     subtext: '24" ATP or colored metal band, sides and rear'
@@ -235,7 +235,7 @@ export const FLOOR_INSULATION_OPTIONS = [
 ];
 
 export const WALL_MATERIAL_OPTIONS = [
-  { id: '38plywood', label: '3/8" PLYWOOD', isStandard: true },
+  { id: '38plywood', label: '3/8" PLYWOOD WALLS', isStandard: true },
   { id: '34plywood', label: '3/4" PLYWOOD WALLS', price: 34, badge: '+$34/LFT', subtext: 'Thicker structural walls' },
   { id: 'white_metal_walls', label: 'ALUMINUM INTERIOR WALLS', price: 38, badge: '+$38/LFT', subtext: 'White metal — clean, durable, washable', packageBadge: 'Race / LQ' },
 ];
@@ -245,8 +245,8 @@ export const WALL_INSULATION_OPTIONS = [
 ];
 
 export const CEILING_MATERIAL_OPTIONS = [
-  { id: 'white_metal_ceiling', label: 'ALUMINUM INTERIOR CEILING', price: 30, badge: '+$30/LFT', subtext: 'White metal ceiling liner' },
   { id: 'atp_ceiling', label: 'ATP CEILING (DIAMOND PLATE CEILING)', price: null },
+  { id: 'white_metal_ceiling', label: 'ALUMINUM INTERIOR CEILING', price: 30, badge: '+$30/LFT', subtext: 'White metal ceiling liner' },
 ];
 
 export const CEILING_INSULATION_OPTIONS = [
@@ -287,8 +287,8 @@ export const ELECTRICAL_OPTIONS = [
 ];
 
 export const RECEPTACLE_OPTIONS = [
-  { id: '110vinterior', label: '110V INTERIOR RECEPTACLE (15 AMP)', price: 75  },
-  { id: '110vgfi',      label: '110V GFI RECEPTACLE (20 AMP)',      price: 90  },
+  { id: '110vinterior', label: '110V INTERIOR RECEPTACLE (15 AMP)', price: 75 },
+  { id: '110vgfi', label: '110V GFI RECEPTACLE (20 AMP)', price: 90 },
 ];
 
 export const OFF_GRID_POWER_OPTIONS = [
@@ -297,18 +297,18 @@ export const OFF_GRID_POWER_OPTIONS = [
 ];
 
 export const INTERIOR_LIGHTING_OPTIONS = [
-  { id: '12vleddome',   label: '2 X 12V LED DOME LIGHT',            price: 20  },
-  { id: '12vflatpanel', label: '2 X 12V 24" FLAT PANEL LED',         price: 135 },
-  { id: 'ledrope',      label: 'LED ROPE LIGHTING',                   price: null },
+  { id: '12vleddome', label: '2 X 12V LED DOME LIGHT', price: 20 },
+  { id: '12vflatpanel', label: '2 X 12V 24" FLAT PANEL LED', price: 135 },
+  { id: 'ledrope', label: 'LED ROPE LIGHTING', price: null },
 ];
 
 export const EXTERIOR_LIGHTING_OPTIONS = [];
 
 export const PASSIVE_VENTILATION_OPTIONS = [
-  { id: 'nonpoweredvent',  label: 'NON-POWERED ROOF VENT',             price: 40,   subtext: 'Lets heat escape through the roof.' },
-  { id: 'roofventinstead', label: 'ROOF VENT INSTEAD OF SIDE VENTS',   price: 0,    subtext: 'Swaps the standard side vents for a roof vent. No charge.' },
-  { id: 'smokenonpowered', label: 'SMOKE NON-POWERED ROOF VENT',       price: 40,   subtext: 'Same roof vent with a tinted lid.' },
-  { id: '12vpoweredvent',  label: '12V POWERED ROOF VENT',             price: 100,  subtext: 'Fan pulls hot air out. Needs a 12V battery.' },
+  { id: 'nonpoweredvent', label: 'NON-POWERED ROOF VENT', price: 40, subtext: 'Lets heat escape through the roof.' },
+  { id: 'roofventinstead', label: 'ROOF VENT INSTEAD OF SIDE VENTS', price: 0, subtext: 'Swaps the standard side vents for a roof vent. No charge.' },
+  { id: 'smokenonpowered', label: 'SMOKE NON-POWERED ROOF VENT', price: 40, subtext: 'Same roof vent with a tinted lid.' },
+  { id: '12vpoweredvent', label: '12V POWERED ROOF VENT', price: 100, subtext: 'Fan pulls hot air out. Needs a 12V battery.' },
 ];
 
 export const ROOFTOP_AC_OPTIONS = [
