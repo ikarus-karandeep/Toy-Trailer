@@ -46,7 +46,7 @@ export default function LoadingPanel({ activeSectionTitle }) {
   const getBadge = usePackageBadge()
 
   const [sideDoorPlacement, setSideDoorPlacement] = useState('passenger')
-  
+
   const currentSideDoor = sideDoorPlacement === 'driver' ? driverSideDoor : passengerSideDoor
   const setCurrentSideDoor = sideDoorPlacement === 'driver' ? setDriverSideDoor : setPassengerSideDoor
 
@@ -131,49 +131,49 @@ export default function LoadingPanel({ activeSectionTitle }) {
     <>
       {show('REAR ENTRANCE') && (
         <div className="contents">
-        <OptionSection title="REAR ENTRANCE" popularOptions={REAR_ENTRANCE_OPTIONS}>
-          <p className="text-gray-400 text-xs tracking-wider mb-4 -mt-3">Rear Doors replace ramp and removes beavertail (on 8.5ft wide)</p>
-          <div className="flex flex-col gap-2">
-            {REAR_ENTRANCE_OPTIONS.map((opt) => (
-              <OptionPill
-                key={opt.id}
-                label={opt.label}
-                price={opt.price} badge={opt.badge}
-                isSelected={rampType === opt.id}
-                onClick={() => {
-                  setRampType(opt.id)
-                  setFocusedCamera("Rear Door Camera")
+          <OptionSection title="REAR ENTRANCE" popularOptions={REAR_ENTRANCE_OPTIONS}>
+            <p className="text-gray-400 text-xs tracking-wider mb-4 -mt-3">Rear Doors replace ramp and removes beavertail (on 8.5ft wide)</p>
+            <div className="flex flex-col gap-2">
+              {REAR_ENTRANCE_OPTIONS.map((opt) => (
+                <OptionPill
+                  key={opt.id}
+                  label={opt.label}
+                  price={opt.price} badge={opt.badge}
+                  isSelected={rampType === opt.id}
+                  onClick={() => {
+                    setRampType(opt.id)
+                    setFocusedCamera("Rear Door Camera")
+                  }}
+                />
+              ))}
+            </div>
+
+            <div className="mt-6 flex justify-center">
+              <img src="/Rear Entrance.png" className="w-[120px] sm:w-[150px] md:w-full md:max-w-[200px] lg:max-w-[300px] mx-auto object-contain my-4" />
+            </div>
+
+            <div className="mt-6">
+              <ToggleSwitch
+                label="ATP/RTP RAMP & FLAP"
+                checked={atpRamp}
+                onChange={(val) => {
+                  setAtpRamp(val)
+                  if (val) setFocusedCamera("Rear Door Camera")
                 }}
-              />
-            ))}
-          </div>
-
-          <div className="mt-6 flex justify-center">
-            <img src="/Rear Entrance.png" className="w-[120px] sm:w-[150px] md:w-full md:max-w-[200px] lg:max-w-[300px] mx-auto object-contain my-4" />
-          </div>
-
-          <div className="mt-6">
-            <ToggleSwitch
-              label="ATP/RTP RAMP & FLAP"
-              checked={atpRamp}
-              onChange={(val) => {
-                setAtpRamp(val)
-                if (val) setFocusedCamera("Rear Door Camera")
-              }}
-              price={270}
+                price={270}
               // subtext="Matching diamond plate on the ramp surface"
-            />
-          </div>
-        </OptionSection>
+              />
+            </div>
+          </OptionSection>
         </div>
       )}
 
       {show('SIDE DOOR') && (
         <div className="contents">
         <OptionSection title="SIDE DOOR">
-          {parseFloat(length) <= 16 ? (
+          {parseFloat(length) < 16 ? (
             <p className="text-gray-400 text-xs tracking-wider mb-4 -mt-3">
-              * Side door options are hidden for trailers 16ft length and under.
+              * Side door options are hidden for trailers under 16ft length.
             </p>
           ) : (
             <>
@@ -206,13 +206,17 @@ export default function LoadingPanel({ activeSectionTitle }) {
                          else price = 295;
                       }
                       
+                      const is48x78Locked = opt.id === '48x78' && parseFloat(length) < 18;
                       return (
                         <OptionPill
                           key={opt.id}
                           label={opt.label}
                           price={opt.id === 'none' ? undefined : price}
                           isSelected={currentSideDoor === opt.id}
+                          isLocked={is48x78Locked}
+                          disabledReason={is48x78Locked ? '48" X 78" door requires a minimum length of 18ft.' : null}
                           onClick={() => {
+                            if (is48x78Locked) return;
                             setCurrentSideDoor(opt.id)
                             if (opt.id !== 'none') {
                               setFocusedCamera(sideDoorPlacement === 'driver' ? 'Door L Camera' : 'Door R Camera')
@@ -231,155 +235,155 @@ export default function LoadingPanel({ activeSectionTitle }) {
                     />
                   </div> */}
 
-                  <div className="mt-8 flex justify-center">
-                    <img src="/Rear door.png" className="w-[120px] sm:w-[150px] md:w-full md:max-w-[200px] lg:max-w-[300px] mx-auto object-contain my-4" />
-                  </div>
-            </>
-          )}
-        </OptionSection>
+                <div className="mt-8 flex justify-center">
+                  <img src="/Rear door.png" className="w-[120px] sm:w-[150px] md:w-full md:max-w-[200px] lg:max-w-[300px] mx-auto object-contain my-4" />
+                </div>
+              </>
+            )}
+          </OptionSection>
         </div>
       )}
 
       {show('ESCAPE DOOR') && (
         <div className="contents">
-        <OptionSection title="ESCAPE DOOR">
-          <p className="text-gray-400 text-xs tracking-wider mb-4 -mt-3">Secondary Access/Emergency Egress</p>
+          <OptionSection title="ESCAPE DOOR">
+            <p className="text-gray-400 text-xs tracking-wider mb-4 -mt-3">Secondary Access/Emergency Egress</p>
 
-          <div className="flex flex-wrap gap-2">
-            {ESCAPE_DOOR_SIZE_OPTIONS.map((opt) => (
-              <OptionPill
-                key={opt.id}
-                label={opt.label}
-                price={opt.price} badge={opt.badge}
-                isSelected={escapeDoor === opt.id}
-                isLocked={concessionDoor === 'driver' && opt.id !== 'none'}
-                disabledReason={(concessionDoor === 'driver' && opt.id !== 'none') ? "Escape Door is disabled because a Concession Door is already on the Driver side." : null}
-                onClick={() => {
-                  setEscapeDoor(opt.id)
-                  if (opt.id === '54x48') setFocusedCamera("Escape Door 54x48 Camera")
-                  else if (opt.id === 'gullwing') setFocusedCamera("Gullwing Escape Door Camera")
-                }}
-              />
-            ))}
-          </div>
+            <div className="flex flex-wrap gap-2">
+              {ESCAPE_DOOR_SIZE_OPTIONS.map((opt) => (
+                <OptionPill
+                  key={opt.id}
+                  label={opt.label}
+                  price={opt.price} badge={opt.badge}
+                  isSelected={escapeDoor === opt.id}
+                  isLocked={concessionDoor === 'driver' && opt.id !== 'none'}
+                  disabledReason={(concessionDoor === 'driver' && opt.id !== 'none') ? "Escape Door is disabled because a Concession Door is already on the Driver side." : null}
+                  onClick={() => {
+                    setEscapeDoor(opt.id)
+                    if (opt.id === '54x48') setFocusedCamera("Escape Door 54x48 Camera")
+                    else if (opt.id === 'gullwing') setFocusedCamera("Gullwing Escape Door Camera")
+                  }}
+                />
+              ))}
+            </div>
 
-          <div className="mt-8 flex justify-center">
-            <img src="/Escape door.png" className="w-[120px] sm:w-[150px] md:w-full md:max-w-[200px] lg:max-w-[300px] mx-auto object-contain my-4" />
-          </div>
-          
-        </OptionSection>
+            <div className="mt-8 flex justify-center">
+              <img src="/Escape door.png" className="w-[120px] sm:w-[150px] md:w-full md:max-w-[200px] lg:max-w-[300px] mx-auto object-contain my-4" />
+            </div>
+
+          </OptionSection>
         </div>
       )}
 
       {show('WINDOWS (MULTI-CHOICE)') && (
         <div className="contents">
-        <OptionSection title="WINDOWS (MULTI-CHOICE)">
-          {parseFloat(length) < 24 ? (
-            <p className="mb-4 -mt-3">
-              * Window options are hidden for trailers under 24ft length.
-            </p>
-          ) : (
-            <>
-              <div className="flex flex-col gap-6 mb-4">
-                {WINDOWS_OPTIONS.map((opt) => {
-                  const qty = windows[opt.id] || 0;
-                  return (
-                    <div key={opt.id} className="flex flex-col gap-2">
-                      <OptionPill
-                        label={opt.label}
-                        price={opt.price} badge={opt.badge}
-                        isSelected={qty > 0}
-                        isLocked={concessionDoor === 'passenger'}
-                        disabledReason={concessionDoor === 'passenger' ? "Windows are disabled when a Concession Door is on the Passenger side." : null}
-                        onClick={() => {
-                          const newQty = qty === 0 ? 1 : 0;
-                          updateQuantity(setWindows, opt.id, newQty);
-                          if (newQty > 0) {
-                            if (opt.id === 'vertical') setFocusedCamera("15×30 Vertical Slider Camera")
-                            else if (opt.id === 'horizontal') setFocusedCamera("50×30 Horizontal Slider Camera")
-                          }
-                        }}
-                      />
-                      {qty > 0 && (
-                        <div className="flex flex-wrap gap-2 pl-4">
-                          {WINDOWS_SIZE_OPTIONS.map((sizeOpt) => {
-                            let isLocked = concessionDoor === 'passenger';
-                            return (
-                              <OptionPill
-                                key={sizeOpt.id}
-                                label={sizeOpt.label}
-                                price={opt.price} badge={opt.badge}
-                                isSelected={windowSizes[opt.id] === sizeOpt.id}
-                                isLocked={isLocked}
-                                disabledReason={isLocked ? "Windows are disabled when a Concession Door is on the Passenger side." : null}
-                                onClick={() => {
-                                  setWindowSizes(prev => ({ ...prev, [opt.id]: sizeOpt.id }))
-                                  if (opt.id === 'vertical') setFocusedCamera("15×30 Vertical Slider Camera")
-                                  else if (opt.id === 'horizontal') setFocusedCamera("50×30 Horizontal Slider Camera")
-                                }}
-                              />
-                            )
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  )
-                })}
+          <OptionSection title="WINDOWS (MULTI-CHOICE)">
+            {parseFloat(length) < 24 ? (
+              <p className="mb-4 -mt-3">
+                * Window options are hidden for trailers under 24ft length.
+              </p>
+            ) : (
+              <>
+                <div className="flex flex-col gap-6 mb-4">
+                  {WINDOWS_OPTIONS.map((opt) => {
+                    const qty = windows[opt.id] || 0;
+                    return (
+                      <div key={opt.id} className="flex flex-col gap-2">
+                        <OptionPill
+                          label={opt.label}
+                          price={opt.price} badge={opt.badge}
+                          isSelected={qty > 0}
+                          isLocked={concessionDoor === 'passenger'}
+                          disabledReason={concessionDoor === 'passenger' ? "Windows are disabled when a Concession Door is on the Passenger side." : null}
+                          onClick={() => {
+                            const newQty = qty === 0 ? 1 : 0;
+                            updateQuantity(setWindows, opt.id, newQty);
+                            if (newQty > 0) {
+                              if (opt.id === 'vertical') setFocusedCamera("15×30 Vertical Slider Camera")
+                              else if (opt.id === 'horizontal') setFocusedCamera("50×30 Horizontal Slider Camera")
+                            }
+                          }}
+                        />
+                        {qty > 0 && (
+                          <div className="flex flex-wrap gap-2 pl-4">
+                            {WINDOWS_SIZE_OPTIONS.map((sizeOpt) => {
+                              let isLocked = concessionDoor === 'passenger';
+                              return (
+                                <OptionPill
+                                  key={sizeOpt.id}
+                                  label={sizeOpt.label}
+                                  price={opt.price} badge={opt.badge}
+                                  isSelected={windowSizes[opt.id] === sizeOpt.id}
+                                  isLocked={isLocked}
+                                  disabledReason={isLocked ? "Windows are disabled when a Concession Door is on the Passenger side." : null}
+                                  onClick={() => {
+                                    setWindowSizes(prev => ({ ...prev, [opt.id]: sizeOpt.id }))
+                                    if (opt.id === 'vertical') setFocusedCamera("15×30 Vertical Slider Camera")
+                                    else if (opt.id === 'horizontal') setFocusedCamera("50×30 Horizontal Slider Camera")
+                                  }}
+                                />
+                              )
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
 
-                {WINDOWS_EGRESS_OPTIONS.map((opt) => {
-              const qty = windows[opt.id] || 0;
-              return (
-                <div key={opt.id} className="flex flex-col gap-2">
-                  <OptionPill
-                    label={opt.label}
-                    price={opt.price} badge={opt.badge}
-                    isSelected={qty > 0}
-                    isLocked={concessionDoor === 'passenger'}
-                    disabledReason={concessionDoor === 'passenger' ? "Windows are disabled when a Concession Door is on the Passenger side." : null}
-                    onClick={() => {
-                      const newQty = qty === 0 ? 1 : 0;
-                      updateQuantity(setWindows, opt.id, newQty);
-                      if (newQty > 0) {
-                         setFocusedCamera("30×30 Egress Camera");
-                      }
-                    }}
-                  />
-                  {qty > 0 && (
-                    <div className="flex flex-wrap gap-2 pl-4">
-                      {WINDOWS_SIZE_OPTIONS.map((sizeOpt) => {
-                        let isLocked = concessionDoor === 'passenger';
-                        return (
-                          <OptionPill
-                            key={sizeOpt.id}
-                            label={sizeOpt.label}
-                            price={opt.price} badge={opt.badge}
-                            isSelected={windowSizes[opt.id] === sizeOpt.id}
-                            isLocked={isLocked}
-                            disabledReason={isLocked ? "Windows are disabled when a Concession Door is on the Passenger side." : null}
-                            onClick={() => {
-                              setWindowSizes(prev => ({ ...prev, [opt.id]: sizeOpt.id }))
+                  {WINDOWS_EGRESS_OPTIONS.map((opt) => {
+                    const qty = windows[opt.id] || 0;
+                    return (
+                      <div key={opt.id} className="flex flex-col gap-2">
+                        <OptionPill
+                          label={opt.label}
+                          price={opt.price} badge={opt.badge}
+                          isSelected={qty > 0}
+                          isLocked={concessionDoor === 'passenger'}
+                          disabledReason={concessionDoor === 'passenger' ? "Windows are disabled when a Concession Door is on the Passenger side." : null}
+                          onClick={() => {
+                            const newQty = qty === 0 ? 1 : 0;
+                            updateQuantity(setWindows, opt.id, newQty);
+                            if (newQty > 0) {
                               setFocusedCamera("30×30 Egress Camera");
-                            }}
-                          />
-                        )
-                      })}
-                    </div>
-                  )}
+                            }
+                          }}
+                        />
+                        {qty > 0 && (
+                          <div className="flex flex-wrap gap-2 pl-4">
+                            {WINDOWS_SIZE_OPTIONS.map((sizeOpt) => {
+                              let isLocked = concessionDoor === 'passenger';
+                              return (
+                                <OptionPill
+                                  key={sizeOpt.id}
+                                  label={sizeOpt.label}
+                                  price={opt.price} badge={opt.badge}
+                                  isSelected={windowSizes[opt.id] === sizeOpt.id}
+                                  isLocked={isLocked}
+                                  disabledReason={isLocked ? "Windows are disabled when a Concession Door is on the Passenger side." : null}
+                                  onClick={() => {
+                                    setWindowSizes(prev => ({ ...prev, [opt.id]: sizeOpt.id }))
+                                    setFocusedCamera("30×30 Egress Camera");
+                                  }}
+                                />
+                              )
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
                 </div>
-              )
-            })}
-          </div>
-          </>
-          )}
-        </OptionSection>
+              </>
+            )}
+          </OptionSection>
         </div>
       )}
 
       {show('TIE DOWNS (MULTI-CHOICE)') && (
         <div className="contents">
-        <OptionSection title="TIE DOWNS (MULTI-CHOICE)">
-          <div className="mb-6">
-            <h4 className="text-white text-sm font-semibold uppercase tracking-wider mb-3">D-RINGS</h4>
+          <OptionSection title="TIE DOWNS (MULTI-CHOICE)">
+            <div className="mb-6">
+              <h4 className="text-white text-sm font-semibold uppercase tracking-wider mb-3">D-RINGS</h4>
               {ADDITIONAL_D_RINGS_OPTIONS.map((opt) => {
                 const qty = (dRings && typeof dRings[opt.id] === 'number' && dRings[opt.id] > 0)
                   ? dRings[opt.id]
@@ -414,96 +418,96 @@ export default function LoadingPanel({ activeSectionTitle }) {
                   />
                 )
               })}
-          </div>
-
-          <div>
-            <h4 className="text-white text-sm font-semibold uppercase tracking-wider mb-1">E-TRACKS</h4>
-            <PopularHint options={E_TRACKS_OPTIONS} className="mb-2" />
-            <p className="text-gray-400 text-xs tracking-wider mb-3">We collect your desired height / width in production or directly.</p>
-            <div className="flex flex-col gap-2">
-              {E_TRACKS_OPTIONS.map((opt) => {
-                const qty = (eTracks && typeof eTracks[opt.id] === 'number' && eTracks[opt.id] > 0)
-                  ? eTracks[opt.id]
-                  : (tieDowns.includes(opt.id) ? 1 : 0)
-                const isSel = tieDowns.includes(opt.id) || qty > 0
-                return (
-                  <OptionPill
-                    key={opt.id}
-                    fullWidth={true}
-                    label={opt.label}
-                    price={opt.price * (parseInt(length) || 0)}
-                    badge={opt.badge}
-                    isSelected={isSel}
-                    quantity={qty > 0 ? qty : undefined}
-                    maxQuantity={2}
-                    onQuantityChange={(val) => handleSetETrackQty(opt.id, val)}
-                    onClick={() => {
-                      const isCurrentlyActive = qty > 0 || tieDowns.includes(opt.id)
-                      handleSetETrackQty(opt.id, isCurrentlyActive ? 0 : 1)
-                    }}
-                    packageBadge={getBadge(opt.id)}
-                  />
-                )
-              })}
             </div>
-          </div>
-        </OptionSection>
+
+            <div>
+              <h4 className="text-white text-sm font-semibold uppercase tracking-wider mb-1">E-TRACKS</h4>
+              <PopularHint options={E_TRACKS_OPTIONS} className="mb-2" />
+              <p className="text-gray-400 text-xs tracking-wider mb-3">We collect your desired height / width in production or directly.</p>
+              <div className="flex flex-col gap-2">
+                {E_TRACKS_OPTIONS.map((opt) => {
+                  const qty = (eTracks && typeof eTracks[opt.id] === 'number' && eTracks[opt.id] > 0)
+                    ? eTracks[opt.id]
+                    : (tieDowns.includes(opt.id) ? 1 : 0)
+                  const isSel = tieDowns.includes(opt.id) || qty > 0
+                  return (
+                    <OptionPill
+                      key={opt.id}
+                      fullWidth={true}
+                      label={opt.label}
+                      price={opt.price * (parseInt(length) || 0)}
+                      badge={opt.badge}
+                      isSelected={isSel}
+                      quantity={qty > 0 ? qty : undefined}
+                      maxQuantity={2}
+                      onQuantityChange={(val) => handleSetETrackQty(opt.id, val)}
+                      onClick={() => {
+                        const isCurrentlyActive = qty > 0 || tieDowns.includes(opt.id)
+                        handleSetETrackQty(opt.id, isCurrentlyActive ? 0 : 1)
+                      }}
+                      packageBadge={getBadge(opt.id)}
+                    />
+                  )
+                })}
+              </div>
+            </div>
+          </OptionSection>
         </div>
       )}
 
       {show('ELECTRIC TONGUE JACK') && (
         <div className="contents">
-        <OptionSection title="ELECTRIC TONGUE JACK" popularOptions={ELECTRIC_JACK_OPTIONS}>
-          <ToggleSwitch
-            label="5000lb Electric Tongue Jack w/ Deep Cycle Battery"
-            // subtext="Includes deep-cycle battery"
-            checked={isElectricSelected}
-            onChange={handleToggleElectric}
-            disabled={isElectricDisabled}
-            disabledReason={isElectricDisabled ? "Electric Tongue Jack is not compatible with gooseneck models" : null}
-            price={540}
-          />
-        </OptionSection>
+          <OptionSection title="ELECTRIC TONGUE JACK" popularOptions={ELECTRIC_JACK_OPTIONS}>
+            <ToggleSwitch
+              label="5000lb Electric Tongue Jack w/ Deep Cycle Battery"
+              // subtext="Includes deep-cycle battery"
+              checked={isElectricSelected}
+              onChange={handleToggleElectric}
+              disabled={isElectricDisabled}
+              disabledReason={isElectricDisabled ? "Electric Tongue Jack is not compatible with gooseneck models" : null}
+              price={540}
+            />
+          </OptionSection>
         </div>
       )}
 
       {show('STABILIZERS') && (
         <div className="contents">
-        <OptionSection title="STABILIZERS" popularOptions={STABILIZER_OPTIONS}>
-          <div className="flex flex-col gap-4">
-            {/* Fold Down Stabilizers Group */}
-            <div className="flex flex-col bg-[#282828] rounded-2xl md:rounded-3xl border border-[#5C5C5C] p-1.5 gap-1.5">
-              {STABILIZER_OPTIONS.filter(o => o.id === 'folddownjacks' || o.id === 'folddown').map((opt) => (
-                <OptionPill
-                  key={opt.id}
-                  label={opt.label}
-                  price={opt.price}
-                  badge={opt.badge}
-                  fullWidth={true}
-                  isSelected={jacks.includes(opt.id)}
-                  onClick={() => handleStabilizer(opt.id)}
-                  packageBadge={getBadge(opt.id)}
-                />
-              ))}
-            </div>
+          <OptionSection title="STABILIZERS" popularOptions={STABILIZER_OPTIONS}>
+            <div className="flex flex-col gap-4">
+              {/* Fold Down Stabilizers Group */}
+              <div className="flex flex-col bg-[#282828] rounded-2xl md:rounded-3xl border border-[#5C5C5C] p-1.5 gap-1.5">
+                {STABILIZER_OPTIONS.filter(o => o.id === 'folddownjacks' || o.id === 'folddown').map((opt) => (
+                  <OptionPill
+                    key={opt.id}
+                    label={opt.label}
+                    price={opt.price}
+                    badge={opt.badge}
+                    fullWidth={true}
+                    isSelected={jacks.includes(opt.id)}
+                    onClick={() => handleStabilizer(opt.id)}
+                    packageBadge={getBadge(opt.id)}
+                  />
+                ))}
+              </div>
 
-            {/* 5K Scissor Jacks Group */}
-            <div className="flex flex-col bg-[#282828] rounded-2xl md:rounded-3xl border border-[#5C5C5C] p-1.5 gap-1.5">
-              {STABILIZER_OPTIONS.filter(o => o.id === '5kscissorjacks' || o.id === '5kscissor').map((opt) => (
-                <OptionPill
-                  key={opt.id}
-                  label={opt.label}
-                  price={opt.price}
-                  badge={opt.badge}
-                  fullWidth={true}
-                  isSelected={jacks.includes(opt.id)}
-                  onClick={() => handleStabilizer(opt.id)}
-                  packageBadge={getBadge(opt.id)}
-                />
-              ))}
+              {/* 5K Scissor Jacks Group */}
+              <div className="flex flex-col bg-[#282828] rounded-2xl md:rounded-3xl border border-[#5C5C5C] p-1.5 gap-1.5">
+                {STABILIZER_OPTIONS.filter(o => o.id === '5kscissorjacks' || o.id === '5kscissor').map((opt) => (
+                  <OptionPill
+                    key={opt.id}
+                    label={opt.label}
+                    price={opt.price}
+                    badge={opt.badge}
+                    fullWidth={true}
+                    isSelected={jacks.includes(opt.id)}
+                    onClick={() => handleStabilizer(opt.id)}
+                    packageBadge={getBadge(opt.id)}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
-        </OptionSection>
+          </OptionSection>
         </div>
       )}
 

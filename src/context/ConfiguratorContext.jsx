@@ -76,17 +76,21 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
   const [sideDoorsType, setSideDoorsType] = useState(ic.sideDoorsType ?? 'flatpanel')
   const [driverSideDoor, setDriverSideDoor] = useState(() => {
     const initLen = parseFloat(ic.length ?? '32')
-    if (initLen <= 16) return 'none'
-    return ic.driverSideDoor ?? 'none'
+    if (initLen < 16) return 'none'
+    const d = ic.driverSideDoor ?? 'none'
+    if (initLen < 18 && d === '48x78') return 'none'
+    return d
   })
   const [passengerSideDoor, setPassengerSideDoor] = useState(() => {
     const initLen = parseFloat(ic.length ?? '32')
-    if (initLen <= 16) return 'none'
-    return ic.passengerSideDoor ?? '36x72'
+    if (initLen < 16) return 'none'
+    const p = ic.passengerSideDoor ?? '36x72'
+    if (initLen < 18 && p === '48x78') return 'none'
+    return p
   })
   const prevSideDoorsRef = useRef((() => {
     const initLen = parseFloat(ic.length ?? '32')
-    if (initLen <= 16) {
+    if (initLen < 16) {
       const prevD = ic.driverSideDoor ?? 'none'
       const prevP = ic.passengerSideDoor ?? '36x72'
       if (prevD !== 'none' || prevP !== 'none') {
@@ -94,6 +98,16 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
       }
     }
     return null
+  })())
+  const prev48x78DoorsRef = useRef((() => {
+    const initLen = parseFloat(ic.length ?? '32')
+    if (initLen < 18) {
+      return {
+        driver: ic.driverSideDoor === '48x78',
+        passenger: ic.passengerSideDoor === '48x78',
+      }
+    }
+    return { driver: false, passenger: false }
   })())
   const [sideDoorBarLock, setSideDoorBarLock] = useState(ic.sideDoorBarLock ?? false)
 
@@ -350,11 +364,14 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     }
   }, [width, axleCount]);
 
-  // Side doors are not available on trailers 16ft length and under;
-  // remember previously active doors so they restore when length goes back > 16ft.
+  // Side doors require a minimum length of 16ft; 48x78 door requires a minimum length of 18ft.
+  // Remember previously active doors (including 48x78) so they restore when length increases.
   useEffect(() => {
-    if (parseFloat(length) <= 16) {
+    const len = parseFloat(length);
+    if (len < 16) {
       if (driverSideDoor !== 'none' || passengerSideDoor !== 'none') {
+        if (driverSideDoor === '48x78') prev48x78DoorsRef.current.driver = true;
+        if (passengerSideDoor === '48x78') prev48x78DoorsRef.current.passenger = true;
         prevSideDoorsRef.current = {
           driver: driverSideDoor,
           passenger: passengerSideDoor,
@@ -362,11 +379,45 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
         if (driverSideDoor !== 'none') setDriverSideDoor('none');
         if (passengerSideDoor !== 'none') setPassengerSideDoor('none');
       }
-    } else if (prevSideDoorsRef.current) {
-      const { driver, passenger } = prevSideDoorsRef.current;
-      prevSideDoorsRef.current = null;
-      if (driver !== 'none') setDriverSideDoor(driver);
-      if (passenger !== 'none') setPassengerSideDoor(passenger);
+    } else {
+      if (prevSideDoorsRef.current) {
+        const { driver, passenger } = prevSideDoorsRef.current;
+        prevSideDoorsRef.current = null;
+        if (driver !== 'none') {
+          if (len < 18 && driver === '48x78') {
+            prev48x78DoorsRef.current.driver = true;
+            setDriverSideDoor('none');
+          } else {
+            setDriverSideDoor(driver);
+          }
+        }
+        if (passenger !== 'none') {
+          if (len < 18 && passenger === '48x78') {
+            prev48x78DoorsRef.current.passenger = true;
+            setPassengerSideDoor('none');
+          } else {
+            setPassengerSideDoor(passenger);
+          }
+        }
+      } else if (len < 18) {
+        if (driverSideDoor === '48x78') {
+          prev48x78DoorsRef.current.driver = true;
+          setDriverSideDoor('none');
+        }
+        if (passengerSideDoor === '48x78') {
+          prev48x78DoorsRef.current.passenger = true;
+          setPassengerSideDoor('none');
+        }
+      } else {
+        if (prev48x78DoorsRef.current.driver) {
+          prev48x78DoorsRef.current.driver = false;
+          setDriverSideDoor('48x78');
+        }
+        if (prev48x78DoorsRef.current.passenger) {
+          prev48x78DoorsRef.current.passenger = false;
+          setPassengerSideDoor('48x78');
+        }
+      }
     }
   }, [length, driverSideDoor, passengerSideDoor]);
 

@@ -233,12 +233,17 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
     // console.log('[DEBUG RENDER] ModularTrailerModel rendering. sinkPackage is:', config.sinkPackage);
 
     const isShortTrailer = parseFloat(config.length) < 24;
-    const isShortTrailerForDoors = parseFloat(config.length) <= 16;
+    const isShortTrailerForDoors = parseFloat(config.length) < 16;
+    const isShortTrailerFor48x78Door = parseFloat(config.length) < 18;
     const effectiveBathroom = parseFloat(config.length) <= 22 ? 'none' : (config.bathroom || 'none');
     const hasBathroom = effectiveBathroom !== 'none';
 
     let effectiveDriverDoor = isShortTrailerForDoors ? 'none' : (config.driverSideDoor || 'none')
     let effectivePassengerDoor = isShortTrailerForDoors ? 'none' : (config.passengerSideDoor || 'none')
+    if (isShortTrailerFor48x78Door) {
+        if (effectiveDriverDoor === '48x78') effectiveDriverDoor = 'none'
+        if (effectivePassengerDoor === '48x78') effectivePassengerDoor = 'none'
+    }
 
     const hasSinkForLShape = config.sinkPackage && config.sinkPackage !== 'none';
     const hasBaseCabinetForLShape = config.cabinets && config.cabinets.some(c => ['wallrun36', 'frontbase36'].includes(c));
