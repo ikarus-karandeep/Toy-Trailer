@@ -30,6 +30,9 @@ export default function SystemsPanel({ activeSectionTitle }) {
     ledRope, setLedRope,
     width, length, frontStyle,
     stairs, setStairs,
+    winchSystem, setWinchSystem,
+    batteryBox, setBatteryBox,
+    generatorBox,
     viewMode, setViewMode,
     setFocusedCamera
   } = useConfigurator()
@@ -78,8 +81,9 @@ export default function SystemsPanel({ activeSectionTitle }) {
       return
     }
 
+    const isMiniSplit = MINI_SPLIT_OPTIONS.some((opt) => opt.id === newValue)
     const hasOverhead = cabinets && (cabinets.includes('frontoverhead16') || cabinets.includes('wallrun16'))
-    if (hasOverhead) {
+    if (isMiniSplit && hasOverhead) {
       const proceed = window.confirm("Overhead Cabinets are currently installed. Would you like to replace the cabinets with the AC unit?")
       if (!proceed) return
       setCabinetsRaw(cabinets.filter((c) => c !== 'frontoverhead16' && c !== 'wallrun16'))
@@ -382,6 +386,16 @@ export default function SystemsPanel({ activeSectionTitle }) {
               </div>
             </div>
           </div>
+        </OptionSection>
+      )}
+
+      {(show('WINCH SYSTEM') || show('BATTERY BOX') || show('WINCH SYSTEM & BATTERY BOX')) && (
+        <OptionSection title="WINCH SYSTEM & BATTERY BOX">
+          <ToggleSwitch
+            label="Winch system & battery box"
+            checked={Boolean(winchSystem)}
+            onChange={(val) => setWinchSystem(val)}
+          />
         </OptionSection>
       )}
     </>

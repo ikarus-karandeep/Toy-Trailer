@@ -247,11 +247,11 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
     const hasSinkForLShape = config.sinkPackage && config.sinkPackage !== 'none';
     const hasBaseCabinetForLShape = config.cabinets && config.cabinets.some(c => ['wallrun36', 'frontbase36'].includes(c));
-    const hideLShape = hasSinkForLShape || hasBaseCabinetForLShape;
+    const hideLShape = hasSinkForLShape || hasBaseCabinetForLShape || (hasBathroom && effectiveDriverDoor !== 'none');
     const lShapeActive = config.lShapeCounter && !hideLShape;
 
     let hasCabinet = parseFloat(config.length) >= 20 && config.cabinets?.includes('frontbase36')
-    if (config.sinkPackage === 'sink' || lShapeActive || config.genDoor || (config.cabinets?.includes('wallrun36') && !isShortTrailer && effectiveDriverDoor === 'none')) {
+    if (config.sinkPackage === 'sink' || lShapeActive || config.genDoor || (hasBathroom && effectiveDriverDoor !== 'none') || (config.cabinets?.includes('wallrun36') && !isShortTrailer && effectiveDriverDoor === 'none')) {
         hasCabinet = false;
     }
 
@@ -1056,6 +1056,36 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         invalidate()
     }, [config.walls, config.wallColor, applyPaintedColorFinish, base, baseMeshes, frontStyle, rearDoors, sideDoors, extFinish, tongue, cabinetsGLB, awning, bathroom, spoiler, gullwingDoor, escapeDoorScene, concessionDoorScene, sinkScene, windowsScene, axleConfig, axle, wheels, addons, cargo, staticTextures, invalidate])
 
+    // Bathroom Floor (Coin Floor)
+    useEffect(() => {
+        if (!bathroom) return
+        bathroom.traverse((child) => {
+            if (!child.isMesh || !child.material) return
+            const isArray = Array.isArray(child.material)
+            const mats = isArray ? child.material : [child.material]
+
+            mats.forEach((mat, i) => {
+                if (!mat) return
+                const normalized = mat.name?.replace(/[\s_]+/g, '').toLowerCase()
+                if (normalized !== 'matbathroomfloor') return
+
+                if (!child.userData.origMatsBathroom) child.userData.origMatsBathroom = {}
+                if (!child.userData.origMatsBathroom[i]) child.userData.origMatsBathroom[i] = mat.clone()
+                const baseOrigMat = child.userData.origMatsBathroom[i]
+
+                let next = baseOrigMat.clone()
+                const floorDef = MATERIAL_DEFS_NORM.get('coininteriorflooring')
+                if (floorDef) next = applyMaterialDef(baseOrigMat, floorDef, staticTextures)
+                next = patchTriplanarMaterial(next)
+                next.needsUpdate = true
+
+                if (isArray) child.material[i] = next
+                else child.material = next
+            })
+        })
+        invalidate()
+    }, [bathroom, staticTextures, invalidate])
+
     // ── Apply all standard materials driven by material_data.json ────────────
     // Only MAT_Shell, Metallic Grates, MAT_WheelCover, MAT_Rim remain special.
     useEffect(() => {
@@ -1741,7 +1771,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         if (config.climateControl === '135kbtu' || config.climateControl === '15kbtu') {
             activeAddonMeshes.push('AC_Unit')
         } else if (config.climateControl === '12kminisplit' || config.climateControl === '18kminisplit' || config.climateControl === '24kminisplit') {
-            const msMesh = frontStyleAddon?.minisplit || 'Mini_Split_AC';
+            const msMesh = (hasBathroom ? 'Mini Split AC Flat Front' : frontStyleAddon?.minisplit) || 'Mini_Split_AC';
             activeAddonMeshes.push(msMesh);
             activeAddonMeshes.push(`${msMesh}.001`);
             activeAddonMeshes.push(msMesh.replace(/_/g, ' '));
@@ -1749,6 +1779,19 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             activeAddonMeshes.push(msMesh.replace(/ /g, '_'));
             activeAddonMeshes.push(`${msMesh.replace(/ /g, '_')}.001`);
             activeAddonMeshes.push('Mini_Split_AC');
+        }
+
+        if (addons) {
+            const acInwardOffset = hasBathroom ? 4 * 0.3048 : 0;
+            addons.traverse((child) => {
+                const nameLower = (child.name || '').toLowerCase();
+                if (nameLower.includes('mini split ac') || nameLower.includes('mini_split_ac')) {
+                    if (child.userData.origAcPosX === undefined) {
+                        child.userData.origAcPosX = child.position.x;
+                    }
+                    child.position.x = child.userData.origAcPosX + acInwardOffset;
+                }
+            });
         }
 
         // ── tongue.glb: always visible, variant switches with front style
@@ -1770,8 +1813,12 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
         // L-Shape Counter / Hidden Generator Box
         if (lShapeActive) {
-            activeAddonMeshes.push('L Shape Counter Hidden Generator Box')
-            activeAddonMeshes.push('L_Shape_Counter_Hidden_Generator_Box')
+            if (hasBathroom) {
+                activeAddonMeshes.push('L Shape Counter Hidden Generator Box (Bathroom Cabin)')
+            } else {
+                activeAddonMeshes.push('L Shape Counter Hidden Generator Box')
+                activeAddonMeshes.push('L_Shape_Counter_Hidden_Generator_Box')
+            }
         }
 
         // Generator Door 36"x36" (Standard Generator Box mesh)
@@ -1882,7 +1929,11 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         // Receptacles
         if (config.receptacles) {
             if (config.receptacles['110vgfi'] > 0) {
-                let gfiMesh = frontStyleAddon?.gfiReceptacle || '110V GFI Receptacle (20 AMP) V-Nose';
+                let gfiMesh = hasBathroom
+                    ? ((config.frontStyle === 'flatfront' || config.width === '8.5ftgn')
+                        ? '110V GFI Receptacle (20 AMP) Flat Font (Bathroom Cabin)'
+                        : '110V GFI Receptacle (20 AMP) V-Nose (Bathroom Cabin)')
+                    : (frontStyleAddon?.gfiReceptacle || '110V GFI Receptacle (20 AMP) V-Nose');
                 if (!addons.getObjectByName(gfiMesh) && !addons.getObjectByName(gfiMesh.replace(/ /g, '_'))) {
                     if (gfiMesh.includes('Flat Font')) {
                         gfiMesh = gfiMesh.replace('Flat Font', 'Flat Front');
@@ -1930,6 +1981,22 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             BlenderNodes.switchMeshes(sinkScene, activeSinkMeshes);
         }
 
+        const hasAnyCabinets = config.cabinets && config.cabinets.length > 0;
+        if (config.winchSystem) {
+            if (!hasAnyCabinets) {
+                activeAddonMeshes.push('Winch System');
+            }
+            const effectiveFront = (config.width === '8.5ftgn' || (config.frontStyle && config.frontStyle.toLowerCase().includes('gooseneck'))) ? 'gooseneck' : config.frontStyle;
+            const batteryBoxMap = {
+                gooseneck: 'Battery Box Gooseneck',
+                flatfront: 'Battery Box Flat Front',
+                slantvnose: 'Battery Box Slant V-Nose',
+                extendedvnose: 'Battery Box Extended V-Nose',
+                vnose: 'Battery Box V-Nose',
+            };
+            activeAddonMeshes.push(batteryBoxMap[effectiveFront] || 'Battery Box V-Nose');
+        }
+
         if (addons) {
             const vent = addons.getObjectByName('Non-Powered Roof Vent')
             if (vent) {
@@ -1952,7 +2019,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         const activeCabinetMeshes = []
 
         // Boolean inputs (mapping the array states to the node graph booleans)
-        const hasOverhead = parseFloat(config.length) >= 20 && config.cabinets?.includes('frontoverhead16') && !(config.cabinets?.includes('wallrun16') && !isShortTrailer && effectiveDriverDoor === 'none')
+        const hasOverhead = parseFloat(config.length) >= 20 && config.cabinets?.includes('frontoverhead16') && !(config.cabinets?.includes('wallrun16') && !isShortTrailer && effectiveDriverDoor === 'none') && !(hasBathroom && parseFloat(config.interiorHeight) < 8 && effectiveDriverDoor !== 'none')
         const hasToolbox = config.toolBox && config.toolBox !== 'none'
         const hasWinch = config.winchSystem
 
@@ -2023,10 +2090,19 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
         BlenderNodes.switchMeshes(cabinetsGLB, activeCabinetMeshes)
 
-        // ── Bathroom GLB: front-style / gooseneck cabin selection ───────────────
+        // ── Bathroom GLB: package + front-style selection ───────────────────────
         const activeBathroomMeshes = []
         if (effectiveBathroom !== 'none') {
-            activeBathroomMeshes.push(frontStyleAddon?.bathroom || 'Bathroom Cabin V-Nose')
+            const isFlatOrGooseneck =
+                config.width === '8.5ftgn' ||
+                config.frontStyle === 'flatfront' ||
+                Boolean(config.frontStyle && config.frontStyle.toLowerCase().includes('gooseneck'))
+            const bathroomMeshMap = {
+                half: isFlatOrGooseneck ? 'Half Bathroom Flat Front' : 'Half Bathroom V-Nose',
+                '34x34': isFlatOrGooseneck ? '34x34 Full Bathroom Flat Front' : '34x34 Full Bathroom V-Nose',
+                '36x36': isFlatOrGooseneck ? '36x36 Full Bathroom Flat Front' : '36x36 Full Bathroom V-Nose',
+            }
+            activeBathroomMeshes.push(bathroomMeshMap[effectiveBathroom] || (isFlatOrGooseneck ? '36x36 Full Bathroom Flat Front' : '36x36 Full Bathroom V-Nose'))
             activeBathroomMeshes.push('Bathroom Cabin Proxy')
         }
 
@@ -2360,7 +2436,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         setVisibilityVersion(v => v + 1)
         invalidate()
     }, [
-        config.width, config.frontStyle, config.rampType, config.rearDoor, config.sideDoorsType, config.length,
+        config.width, config.frontStyle, config.rampType, config.rearDoor, config.sideDoorsType, config.length, config.interiorHeight,
         config.wheelType, config.axleCount, config.axleAngled, config.axleAtp, config.axleRating, config.spreadAxle,
         config.tireSize, config.lugType,
         config.cabinets, config.toolBox,
@@ -2628,7 +2704,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 }
             });
         }
-);
+        );
 
         // console.log(`[JackMounts] Traverse finished. Found ${foundNodes} matching nodes. Available Jack nodes:`, allJackNames);
 
@@ -3418,7 +3494,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                 }
             });
         }
-);
+        );
 
         const lengthChanged = prevLengthForViewRef.current !== config.length;
         prevLengthForViewRef.current = config.length;

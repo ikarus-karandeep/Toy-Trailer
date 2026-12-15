@@ -1172,7 +1172,7 @@ function SceneReadyNotifier({ meshRef, onReady }) {
 
 
 const TrailerViewer = forwardRef(function TrailerViewer({ onModelReady, fullscreen, onToggleFullscreen, onARLoadingChange }, ref) {
-  const { width, length, interiorHeight, showDimensions, setShowDimensions, showWireframe, setShowWireframe, viewMode, cameraResetTrigger } = useConfigurator()
+  const { width, length, interiorHeight, showDimensions, setShowDimensions, viewMode, cameraResetTrigger } = useConfigurator()
 
   // Automatically turn off dimensions in the UI when the user changes the size
   useEffect(() => {
@@ -1379,7 +1379,7 @@ const TrailerViewer = forwardRef(function TrailerViewer({ onModelReady, fullscre
 
               {/* Dynamic shadow system that follows the trailer's actual size */}
               <ShadowCasterSetup modelRef={modelGroupRef} />
-              <WireframeSetup modelRef={modelGroupRef} enabled={showWireframe} />
+
               <ShadowLightSetup modelRef={modelGroupRef} />
 
               {/* Ground model loaded from public/models/Ground.glb */}
@@ -1475,17 +1475,6 @@ const TrailerViewer = forwardRef(function TrailerViewer({ onModelReady, fullscre
             className={`w-11 h-9 flex items-center justify-center bg-[#383a3b] rounded-lg transition-colors border ${showDimensions ? 'border-[#DA634B]' : 'border-[#3a3a3a] hover:border-[#DA634B]'}`}
           >
             <img src="/Dimension.png" alt="" />
-          </button>
-          <button
-            aria-label="Toggle Wireframe"
-            title="Toggle Wireframe"
-            onClick={() => setShowWireframe(prev => !prev)}
-            className={`w-11 h-9 flex items-center justify-center bg-[#383a3b] rounded-lg transition-colors border ${showWireframe ? 'border-[#DA634B] text-[#DA634B]' : 'border-[#3a3a3a] text-gray-300 hover:border-[#DA634B] hover:text-white'}`}
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.6" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
-            </svg>
           </button>
           {/* <button
             aria-label="Toggle Ground"

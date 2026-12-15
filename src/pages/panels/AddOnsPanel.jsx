@@ -24,6 +24,7 @@ export default function AddOnsPanel({ activeSectionTitle }) {
     sinkPackage, setSinkPackage,
     batteryBox, setBatteryBox,
     lShapeCounter, setLShapeCounter,
+    driverSideDoor,
     width,
     frontStyle,
     length,
@@ -259,25 +260,21 @@ export default function AddOnsPanel({ activeSectionTitle }) {
         <div className="contents">
         <OptionSection title="ATP BATTERY BOX ON TONGUE">
           <p className="text-gray-400 text-xs tracking-wider mb-4 -mt-3">Requires extended TTT</p>
-          {(frontStyle === 'flatfront' && generatorBox && generatorBox !== 'none') ? (
-            <div className="mt-2">
-              <AlertMessage message="Hidden due to Tongue Mounted Generator Box selection" />
-            </div>
-          ) : (
-            <ToggleSwitch
-              label="Battery box on tongue"
-              checked={batteryBox}
-              onChange={(val) => {
-                setBatteryBox(val)
-                if (val) {
-                  const cameraName = frontStyle === 'extendedvnose' 
-                    ? 'ATP Battery Box(Extended V-Nose) Camera'
-                    : 'ATP Battery Box(Flat Front, V-Nose, Slant V-Nose) Camera';
-                  setFocusedCamera(cameraName)
-                }
-              }}
-            />
-          )}
+          <ToggleSwitch
+            label="Battery box on tongue"
+            checked={batteryBox}
+            disabled={Boolean(generatorBox && generatorBox !== 'none')}
+            disabledReason="Disabled due to Tongue Mounted Generator Box selection"
+            onChange={(val) => {
+              setBatteryBox(val)
+              if (val) {
+                const cameraName = frontStyle === 'extendedvnose' 
+                  ? 'ATP Battery Box(Extended V-Nose) Camera'
+                  : 'ATP Battery Box(Flat Front, V-Nose, Slant V-Nose) Camera';
+                setFocusedCamera(cameraName)
+              }
+            }}
+          />
         </OptionSection>
         </div>
       )}
@@ -293,8 +290,16 @@ export default function AddOnsPanel({ activeSectionTitle }) {
               setLShapeCounter(val);
               if (val) setFocusedCamera("L_Shape_Counter_Hidden_Generator_Box_Camera");
             }}
-            disabled={((sinkPackage && sinkPackage !== 'none') || (cabinets && cabinets.some(c => ['wallrun36', 'frontbase36'].includes(c))))}
-            disabledReason={((sinkPackage && sinkPackage !== 'none') || (cabinets && cabinets.some(c => ['wallrun36', 'frontbase36'].includes(c)))) ? "Hidden due to Sink/Cabinets selection" : null}
+            disabled={((sinkPackage && sinkPackage !== 'none') || (cabinets && cabinets.some(c => ['wallrun36', 'frontbase36'].includes(c))) || ((bathroom && bathroom !== 'none') && (driverSideDoor && driverSideDoor !== 'none')))}
+            disabledReason={
+              ((bathroom && bathroom !== 'none') && (driverSideDoor && driverSideDoor !== 'none'))
+                ? "Disabled when Bathroom and Driver Side Door are both present"
+                : (sinkPackage && sinkPackage !== 'none')
+                  ? "Disabled due to Sink selection"
+                  : (cabinets && cabinets.some(c => ['wallrun36', 'frontbase36'].includes(c)))
+                    ? "Disabled due to Base/Wall-Run Cabinets selection"
+                    : null
+            }
           />
         </OptionSection>
         </div>

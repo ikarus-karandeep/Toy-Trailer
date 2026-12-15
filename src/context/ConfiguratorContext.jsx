@@ -109,6 +109,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
     }
     return { driver: false, passenger: false }
   })())
+  const prevDriverDoorBeforeBathCabRef = useRef(null)
   const [sideDoorBarLock, setSideDoorBarLock] = useState(ic.sideDoorBarLock ?? false)
 
   // Interior
@@ -192,7 +193,7 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
   const [bathroom, setBathroom] = useState(() => {
     const initLen = parseFloat(ic.length ?? '32')
     if (initLen <= 22) return null
-    return ic.bathroom ?? '36x36'
+    return ic.bathroom ?? null
   })
   const prevBathroomRef = useRef((() => {
     const initLen = parseFloat(ic.length ?? '32')
@@ -451,6 +452,8 @@ export function ConfiguratorProvider({ children, initialConfig: ic = {} }) {
       setCabinetsRaw(curr => [...new Set([...curr, ...saved])]);
     }
   }, [length, cabinets]);
+
+
 
   const [visitedTabs, setVisitedTabs] = useState(new Set(['SIZE & CAPACITY']))
   const markTabVisited = useCallback((tab) => setVisitedTabs(prev => new Set([...prev, tab])), [])

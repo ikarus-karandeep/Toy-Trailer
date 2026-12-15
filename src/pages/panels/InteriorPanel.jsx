@@ -41,7 +41,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
     cabinetColor, setCabinetColor,
     toolBox, setToolBox,
     climateControl, setClimateControl,
-    length, axleCount, frontStyle,
+    length, interiorHeight, axleCount, frontStyle,
     bathroom,
     genDoor,
     driverSideDoor, passengerSideDoor, escapeDoor, concessionDoor,
@@ -72,7 +72,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
   const hasSinkConflict = sinkPackage === 'sink';
   const hasBathroom = bathroom && bathroom !== 'none';
   const hasFullHeightConflict = hasPassengerDoor || parseFloat(length) < 24;
-  const isACUnitInstalled = Boolean(climateControl && climateControl !== 'none' && [...ROOFTOP_AC_OPTIONS, ...MINI_SPLIT_OPTIONS].some(opt => opt.id === climateControl));
+  const isACUnitInstalled = Boolean(climateControl && climateControl !== 'none' && MINI_SPLIT_OPTIONS.some(opt => opt.id === climateControl));
 
   const renderColorGrid = (title, selectedId, onSelect) => (
     <div className="bg-[#1a1a1a] rounded-3xl border border-[#2a2a2a] p-4 lg:p-6">
@@ -331,6 +331,10 @@ export default function InteriorPanel({ activeSectionTitle }) {
                   isLocked = true;
                   reason = "Front Base Cabinet is disabled because Wall Run 36\"H is applied.";
                 }
+                if (!isLocked && opt.id === 'frontbase36' && hasBathroom && hasDriverSideConflict) {
+                  isLocked = true;
+                  reason = "Front Base Cabinet is disabled when both a Bathroom and Driver Side Door are applied.";
+                }
                 let displayPrice = opt.price;
                 if ((opt.id === 'frontbase36' || opt.id === 'frontoverhead16') && frontStyle === 'flatfront') {
                   displayPrice = 0;
@@ -380,6 +384,9 @@ export default function InteriorPanel({ activeSectionTitle }) {
                 } else if (opt.id === 'frontoverhead16' && cabinets.includes('wallrun16')) {
                   isLocked = true;
                   reason = "Front Overhead Cabinet is disabled because Wall Run 16\"H is applied.";
+                } else if (opt.id === 'frontoverhead16' && hasBathroom && hasDriverSideConflict && parseFloat(interiorHeight) < 8) {
+                  isLocked = true;
+                  reason = "Front Overhead Cabinet is disabled when height is under 8ft with a bathroom and driver side door.";
                 }
 
                 return (

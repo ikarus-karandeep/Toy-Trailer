@@ -331,6 +331,7 @@ export default function SummaryPanel() {
       if (bathroom) { const o = find(BATHROOM_OPTIONS, bathroom); if (o) items.push({ label: o.label, price: o.price, onRemove: () => setBathroom(null) }) }
       if (stairs) { items.push({ label: 'ROOF LADDER', price: 150, onRemove: () => setStairs(false) }) }
 
+      if (winchSystem) { items.push({ label: 'WINCH SYSTEM & BATTERY BOX', price: 0, onRemove: () => setWinchSystem(false) }) }
       if (batteryBox) { items.push({ label: 'BATTERY BOX', price: 120, onRemove: () => setBatteryBox(false) }) }
       if (escapeDoor && escapeDoor !== 'none') {
         const ed = find(ESCAPE_DOOR_SIZE_OPTIONS, escapeDoor);

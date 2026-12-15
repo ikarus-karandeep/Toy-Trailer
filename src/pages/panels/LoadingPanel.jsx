@@ -40,6 +40,7 @@ export default function LoadingPanel({ activeSectionTitle }) {
     windowSizes, setWindowSizes,
     viewMode, setViewMode,
     length, width, frontStyle, awning,
+    bathroom, cabinets,
     setFocusedCamera
   } = useConfigurator()
 
@@ -207,16 +208,20 @@ export default function LoadingPanel({ activeSectionTitle }) {
                       }
                       
                       const is48x78Locked = opt.id === '48x78' && parseFloat(length) < 18;
+                      const isDoorLocked = is48x78Locked;
+                      const doorDisabledReason = is48x78Locked
+                        ? '48" X 78" door requires a minimum length of 18ft.'
+                        : null;
                       return (
                         <OptionPill
                           key={opt.id}
                           label={opt.label}
                           price={opt.id === 'none' ? undefined : price}
                           isSelected={currentSideDoor === opt.id}
-                          isLocked={is48x78Locked}
-                          disabledReason={is48x78Locked ? '48" X 78" door requires a minimum length of 18ft.' : null}
+                          isLocked={isDoorLocked}
+                          disabledReason={doorDisabledReason}
                           onClick={() => {
-                            if (is48x78Locked) return;
+                            if (isDoorLocked) return;
                             setCurrentSideDoor(opt.id)
                             if (opt.id !== 'none') {
                               setFocusedCamera(sideDoorPlacement === 'driver' ? 'Door L Camera' : 'Door R Camera')
@@ -278,11 +283,16 @@ export default function LoadingPanel({ activeSectionTitle }) {
       {show('WINDOWS (MULTI-CHOICE)') && (
         <div className="contents">
           <OptionSection title="WINDOWS (MULTI-CHOICE)">
-            {parseFloat(length) < 24 ? (
-              <p className="mb-4 -mt-3">
-                * Window options are hidden for trailers under 24ft length.
-              </p>
-            ) : (
+            {(() => {
+              const isShortForWindows = parseFloat(length) < 24;
+              const isConcessionConflict = concessionDoor === 'passenger';
+              const isWindowsLocked = isShortForWindows || isConcessionConflict;
+              const windowsDisabledReason = isShortForWindows
+                ? "Window options require a minimum length of 24ft."
+                : isConcessionConflict
+                  ? "Windows are disabled when a Concession Door is on the Passenger side."
+                  : null;
+              return (
               <>
                 <div className="flex flex-col gap-6 mb-4">
                   {WINDOWS_OPTIONS.map((opt) => {
@@ -293,8 +303,8 @@ export default function LoadingPanel({ activeSectionTitle }) {
                           label={opt.label}
                           price={opt.price} badge={opt.badge}
                           isSelected={qty > 0}
-                          isLocked={concessionDoor === 'passenger'}
-                          disabledReason={concessionDoor === 'passenger' ? "Windows are disabled when a Concession Door is on the Passenger side." : null}
+                          isLocked={isWindowsLocked}
+                          disabledReason={windowsDisabledReason}
                           onClick={() => {
                             const newQty = qty === 0 ? 1 : 0;
                             updateQuantity(setWindows, opt.id, newQty);
@@ -374,7 +384,8 @@ export default function LoadingPanel({ activeSectionTitle }) {
                   })}
                 </div>
               </>
-            )}
+              );
+            })()}
           </OptionSection>
         </div>
       )}

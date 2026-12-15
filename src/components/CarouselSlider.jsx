@@ -64,13 +64,15 @@ export default function CarouselSlider({
     }
   }, [options])
 
-  // Keep selected item centered in the carousel if overflowing
+  // Keep selected item centered in the carousel if overflowing (horizontal only, never scroll parent vertically)
   useEffect(() => {
     if (selectedRef.current && scrollRef.current && isOverflowing) {
-      selectedRef.current.scrollIntoView({
+      const container = scrollRef.current
+      const el = selectedRef.current
+      const targetLeft = el.offsetLeft - container.clientWidth / 2 + el.offsetWidth / 2
+      container.scrollTo({
+        left: Math.max(0, targetLeft),
         behavior: 'smooth',
-        inline: 'center',
-        block: 'nearest'
       })
     }
   }, [value, options, isOverflowing])
