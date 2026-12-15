@@ -5151,77 +5151,13 @@
       }
     }
   },
-  "Bathroom Cabin Flat Front": {
-    "0": {
-      "material_name": "Test Material",
-      "base_color": "//..\\Textures\\Tile_Interior_Flooring_BaseColor.jpg",
-      "roughness": 0.5,
-      "metalness": 0.0,
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    }
-  },
-  "Bathroom Cabin Gooseneck": {
-    "0": {
-      "material_name": "Test Material",
-      "base_color": "//..\\Textures\\Tile_Interior_Flooring_BaseColor.jpg",
-      "roughness": 0.5,
-      "metalness": 0.0,
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    }
-  },
-  "Bathroom Cabin Extended V-Nose": {
-    "0": {
-      "material_name": "Test Material",
-      "base_color": "//..\\Textures\\Tile_Interior_Flooring_BaseColor.jpg",
-      "roughness": 0.5,
-      "metalness": 0.0,
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    }
-  },
-  "Bathroom Cabin V-Nose": {
-    "0": {
-      "material_name": "Test Material",
-      "base_color": "//..\\Textures\\Tile_Interior_Flooring_BaseColor.jpg",
-      "roughness": 0.5,
-      "metalness": 0.0,
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    }
-  },
-  "Bathroom Cabin Slant V-Nose": {
-    "0": {
-      "material_name": "Test Material",
-      "base_color": "//..\\Textures\\Tile_Interior_Flooring_BaseColor.jpg",
-      "roughness": 0.5,
-      "metalness": 0.0,
-      "normal": false,
-      "alpha": 1.0,
-      "emission": {
-        "color": "#FFFFFF",
-        "strength": 0.0
-      }
-    }
-  },
   "Bathroom Cabin Proxy": {},
+  "Half Bathroom V-Nose": {},
+  "Half Bathroom Flat Front": {},
+  "36x36 Full Bathroom V-Nose": {},
+  "36x36 Full Bathroom Flat Front": {},
+  "34x34_Full_Bathroom V-Nose": {},
+  "34x34 Full Bathroom Flat Front": {},
   "Electric Awning": {
     "0": {
       "material_name": "Electric Awning",
@@ -7586,6 +7522,20 @@
       "emission": {
         "color": "#FFFFFF",
         "strength": 0.0
+      }
+    }
+  },
+  "Battery Box": {
+    "0": {
+      "material_name": "lambert2",
+      "base_color": "#666666",
+      "roughness": 0.5,
+      "metalness": 0.0,
+      "normal": false,
+      "alpha": 1.0,
+      "emission": {
+        "color": "#000000",
+        "strength": 1.0
       }
     }
   },

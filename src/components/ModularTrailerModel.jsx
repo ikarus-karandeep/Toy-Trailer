@@ -2012,8 +2012,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         // 6. Floor to Ceiling Cabinet
         const hasFullHeight = config.cabinets?.includes('fullheight') && !isShortTrailer;
 
-        // Hide Floor to Ceiling Cabinet if bathroom is present
-        if (hasFullHeight && !hasBathroom) {
+        if (hasFullHeight) {
             activeCabinetMeshes.push('Floor_to_Ceiling_Cabinet', 'Floor to Ceiling Cabinet');
         }
 
@@ -2039,7 +2038,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     bathProxyNames.push({ name: c.name, visible: c.visible, proxyActive: c.userData?.proxyActive })
                 }
             })
-            console.log('[BATH PROXY DEBUG] activeBathroomMeshes:', activeBathroomMeshes, 'found proxies:', bathProxyNames)
+            // console.log('[BATH PROXY DEBUG] activeBathroomMeshes:', activeBathroomMeshes, 'found proxies:', bathProxyNames)
         }
 
         // ── Cargo & Tie-Downs: Node Graph ──────────────────────────────────────
@@ -2222,13 +2221,13 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     child.position.x = dRingPair1OffsetX;
                     child.updateMatrix();
                     child.updateMatrixWorld(true);
-                    console.log(`[DEBUG DRINGS MESH] "${child.name}": prevX=${prevX.toFixed(4)}, newX=${child.position.x.toFixed(4)}, offset=${dRingPair1OffsetX.toFixed(4)}m, visible=${child.visible}`);
+                    // console.log(`[DEBUG DRINGS MESH] "${child.name}": prevX=${prevX.toFixed(4)}, newX=${child.position.x.toFixed(4)}, offset=${dRingPair1OffsetX.toFixed(4)}m, visible=${child.visible}`);
                 } else if (nameLower.includes('camera')) {
                     const prevCamX = child.position.x;
                     child.position.x = -2.6167 + dRingPair1OffsetX;
                     child.updateMatrix();
                     child.updateMatrixWorld(true);
-                    console.log(`[DEBUG DRINGS CAMERA] "${child.name}": prevX=${prevCamX.toFixed(4)}, newX=${child.position.x.toFixed(4)}, offset=${dRingPair1OffsetX.toFixed(4)}m`);
+                    // console.log(`[DEBUG DRINGS CAMERA] "${child.name}": prevX=${prevCamX.toFixed(4)}, newX=${child.position.x.toFixed(4)}, offset=${dRingPair1OffsetX.toFixed(4)}m`);
                 }
             } else if (isDRing && isPair2) {
                 if (child.isMesh && !nameLower.includes('camera')) {
@@ -2236,13 +2235,13 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     child.position.x = dRingPair2OffsetX;
                     child.updateMatrix();
                     child.updateMatrixWorld(true);
-                    console.log(`[DEBUG DRINGS MESH] "${child.name}": prevX=${prevX.toFixed(4)}, newX=${child.position.x.toFixed(4)}, offset=${dRingPair2OffsetX.toFixed(4)}m, visible=${child.visible}`);
+                    // console.log(`[DEBUG DRINGS MESH] "${child.name}": prevX=${prevX.toFixed(4)}, newX=${child.position.x.toFixed(4)}, offset=${dRingPair2OffsetX.toFixed(4)}m, visible=${child.visible}`);
                 } else if (nameLower.includes('camera')) {
                     const prevCamX = child.position.x;
                     child.position.x = 1.2293 + dRingPair2OffsetX;
                     child.updateMatrix();
                     child.updateMatrixWorld(true);
-                    console.log(`[DEBUG DRINGS CAMERA] "${child.name}": prevX=${prevCamX.toFixed(4)}, newX=${child.position.x.toFixed(4)}, offset=${dRingPair2OffsetX.toFixed(4)}m`);
+                    // console.log(`[DEBUG DRINGS CAMERA] "${child.name}": prevX=${prevCamX.toFixed(4)}, newX=${child.position.x.toFixed(4)}, offset=${dRingPair2OffsetX.toFixed(4)}m`);
                 }
             }
         });
@@ -2511,7 +2510,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         if (sockets.length === 0) {
             console.warn(`[WheelMount] No sockets found for tireSize=${tireSizeStr}, axleCount=${axleCountStr}, spreadAxle=${isSpread}`);
         }
-        console.log(`[WheelMount DEBUG] isSpread: ${isSpread}, tireSize: ${tireSizeStr}, axleCount: ${axleCountStr}, sockets found: ${sockets.length}`, sockets.map(s => s.name));
+        // console.log(`[WheelMount DEBUG] isSpread: ${isSpread}, tireSize: ${tireSizeStr}, axleCount: ${axleCountStr}, sockets found: ${sockets.length}`, sockets.map(s => s.name));
 
         return { instMesh, sockets };
     }, [config.tireSize, config.lugType, config.wheelType, config.axleCount, config.spreadAxle, wheels]);
@@ -2571,7 +2570,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             }
         });
 
-        console.log(`[AxleMount DEBUG] isSpread: ${isSpread}, axleCount: ${axleCountStr}, sockets found: ${sockets.length}`, sockets.map(s => s.name));
+        // console.log(`[AxleMount DEBUG] isSpread: ${isSpread}, axleCount: ${axleCountStr}, sockets found: ${sockets.length}`, sockets.map(s => s.name));
 
         return { instMesh, sockets };
     }, [config.axleRating, config.axleCount, config.spreadAxle, axleConfig]);
@@ -2938,9 +2937,9 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                             found.push(`${c.isMesh ? '[MESH]' : '[OBJ]'} "${c.name}"`);
                         }
                     });
-                    if (found.length > 0) {
-                        console.log(`[ETRACK LOCATOR] In scene "${sName}": ` + JSON.stringify(found));
-                    }
+                    // if (found.length > 0) {
+                    //     console.log(`[ETRACK LOCATOR] In scene "${sName}": ` + JSON.stringify(found));
+                    // }
                 });
             }
             cargo.traverse(child => {
@@ -3010,7 +3009,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     }
                 }
             })
-            console.log(`[ETRACK DEBUG SUMMARY] floorQty: ${floorQty}, wallQty: ${wallQty}, floorTemplates: ${floorTemplates.map(t => t.name)}, wallTemplates: ${wallTemplates.map(t => t.name)}`);
+            // console.log(`[ETRACK DEBUG SUMMARY] floorQty: ${floorQty}, wallQty: ${wallQty}, floorTemplates: ${floorTemplates.map(t => t.name)}, wallTemplates: ${wallTemplates.map(t => t.name)}`);
         }
 
         // The true rear X coordinate of the trailer uses the same clamped delta logic from GeometryUtils
@@ -3132,7 +3131,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     box.copy(child.geometry.boundingBox).applyMatrix4(child.matrixWorld);
                 }
 
-                console.log(`[PROXY DEBUG] Proxy "${child.name}" - BoundingBox X: [${box.min.x.toFixed(2)}, ${box.max.x.toFixed(2)}], Y: [${box.min.y.toFixed(2)}, ${box.max.y.toFixed(2)}], Z: [${box.min.z.toFixed(2)}, ${box.max.z.toFixed(2)}]`);
+                // console.log(`[PROXY DEBUG] Proxy "${child.name}" - BoundingBox X: [${box.min.x.toFixed(2)}, ${box.max.x.toFixed(2)}], Y: [${box.min.y.toFixed(2)}, ${box.max.y.toFixed(2)}], Z: [${box.min.z.toFixed(2)}, ${box.max.z.toFixed(2)}]`);
 
                 proxyGaps.push({
                     xMin: box.min.x, xMax: box.max.x,
@@ -3253,7 +3252,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
                     return wallWorldZ > 0 ? gap.zMax > 0.1 : gap.zMin < -0.1
                 })
 
-                console.log(`[DEBUG ETRACK] Wall ${wallIdx}: worldZ=${wallWorldZ.toFixed(2)}. Found ${wallProxyGaps.length} gaps for this wall (out of ${proxyGaps.length} total).`, proxyGaps.map(g => ({ name: g.name, xMin: g.xMin.toFixed(2), xMax: g.xMax.toFixed(2), zMin: g.zMin.toFixed(2), zMax: g.zMax.toFixed(2) })));
+                // console.log(`[DEBUG ETRACK] Wall ${wallIdx}: worldZ=${wallWorldZ.toFixed(2)}. Found ${wallProxyGaps.length} gaps for this wall (out of ${proxyGaps.length} total).`, proxyGaps.map(g => ({ name: g.name, xMin: g.xMin.toFixed(2), xMax: g.xMax.toFixed(2), zMin: g.zMin.toFixed(2), zMax: g.zMax.toFixed(2) })));
 
                 const isSmallTemplate = wallTemplate.name.includes('Small')
                 const targetPlacedCount = isSmallTemplate ? smallCount : count
@@ -3327,7 +3326,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             })
         }
 
-        console.log(`[ETRACK DEBUG FINAL] Total meshes in eTrackGroupRef: ${eTrackGroupRef.current.children.length}`, eTrackGroupRef.current.children);
+        // console.log(`[ETRACK DEBUG FINAL] Total meshes in eTrackGroupRef: ${eTrackGroupRef.current.children.length}`, eTrackGroupRef.current.children);
 
         // Clean up unneeded geometries to prevent memory leaks over time since this runs every frame during resize
         pointsGeometry.dispose()
@@ -3369,6 +3368,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
 
     const prevVisibleExteriorNodes = useRef(new Set());
     const prevVisibleNodes = useRef(new Set());
+    const prevLengthForViewRef = useRef(config.length);
 
     useEffect(() => {
         const currentVisibleInteriorNodes = new Set();
@@ -3420,7 +3420,10 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
         }
 );
 
-        if (!isFirstRender.current) {
+        const lengthChanged = prevLengthForViewRef.current !== config.length;
+        prevLengthForViewRef.current = config.length;
+
+        if (!isFirstRender.current && !lengthChanged) {
             if (shouldSwitchToInterior) {
                 if (config.viewMode !== 'INTERIOR') {
                     config.setViewMode('INTERIOR');

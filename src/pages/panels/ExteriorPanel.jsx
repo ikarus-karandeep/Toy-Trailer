@@ -53,14 +53,20 @@ export default function ExteriorPanel({ activeSectionTitle }) {
   const [awningLength, setAwningLength] = useState(awning?.length > 0 ? awning[0] : '18ft')
 
   const trailerLen = parseInt(length || '24');
-  const maxAwningLen = Math.min(22, trailerLen - 2);
+  const isValidAwningForLength = (optLen) => {
+    if (optLen > trailerLen - 2) return false;
+    if (optLen >= 24 && trailerLen < 32) return false;
+    if (optLen >= 18 && optLen <= 22 && trailerLen <= 28) return false;
+    if (optLen === 16 && trailerLen <= 26) return false;
+    return true;
+  };
 
-  // Sync local slider state with global awning state changes and auto-clamp to (trailer length - 2)
+  // Sync local slider state with global awning state changes and auto-clamp to valid options
   useEffect(() => {
     if (awning && awning.length > 0) {
       const currentLen = parseInt(awning[0]);
-      if (currentLen > maxAwningLen) {
-        const validOpts = AWNING_OPTIONS.filter(o => parseInt(o.id) <= maxAwningLen);
+      if (!isValidAwningForLength(currentLen)) {
+        const validOpts = AWNING_OPTIONS.filter(o => isValidAwningForLength(parseInt(o.id)));
         const bestOpt = validOpts[validOpts.length - 1];
         if (bestOpt) {
           setAwningLength(bestOpt.id);
@@ -70,12 +76,9 @@ export default function ExteriorPanel({ activeSectionTitle }) {
         setAwningLength(awning[0]);
       }
     }
-  }, [length, awning, maxAwningLen, setAwningRaw]);
+  }, [length, awning, trailerLen, setAwningRaw]);
 
-  const awningLengthOptions = AWNING_OPTIONS.filter(opt => {
-    const optLen = parseInt(opt.id);
-    return optLen <= maxAwningLen;
-  });
+  const awningLengthOptions = AWNING_OPTIONS.filter(opt => isValidAwningForLength(parseInt(opt.id)));
 
   const getAwningBadge = (len) => {
     const opt = AWNING_OPTIONS.find(o => o.id === len)
@@ -258,9 +261,8 @@ export default function ExteriorPanel({ activeSectionTitle }) {
                   setAwningRaw([])
                 } else {
                   let selectedLen = awningLength;
-                  if (parseInt(selectedLen) > maxAwningLen) {
-                    const validOpts = AWNING_OPTIONS.filter(o => parseInt(o.id) <= maxAwningLen);
-                    selectedLen = validOpts[validOpts.length - 1]?.id || `${maxAwningLen}ft`;
+                  if (!isValidAwningForLength(parseInt(selectedLen))) {
+                    selectedLen = awningLengthOptions[awningLengthOptions.length - 1]?.id || '10ft';
                     setAwningLength(selectedLen);
                   }
                   setAwningRaw([selectedLen])

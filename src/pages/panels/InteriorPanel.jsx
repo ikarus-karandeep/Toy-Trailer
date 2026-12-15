@@ -71,7 +71,7 @@ export default function InteriorPanel({ activeSectionTitle }) {
     (concessionDoor === 'driver');
   const hasSinkConflict = sinkPackage === 'sink';
   const hasBathroom = bathroom && bathroom !== 'none';
-  const hasFullHeightConflict = hasPassengerDoor || hasBathroom || parseFloat(length) < 24;
+  const hasFullHeightConflict = hasPassengerDoor || parseFloat(length) < 24;
   const isACUnitInstalled = Boolean(climateControl && climateControl !== 'none' && [...ROOFTOP_AC_OPTIONS, ...MINI_SPLIT_OPTIONS].some(opt => opt.id === climateControl));
 
   const renderColorGrid = (title, selectedId, onSelect) => (
@@ -456,13 +456,9 @@ export default function InteriorPanel({ activeSectionTitle }) {
               {FULL_HEIGHT_CABINET_OPTIONS.map((opt) => {
                 const fullHeightReason = parseFloat(length) < 24
                   ? 'Floor to Ceiling Cabinet is not available for trailers under 24ft length.'
-                  : hasBathroom && hasPassengerDoor
-                    ? 'Floor to Ceiling Cabinet is not available when a Bathroom and a Passenger Side Door are both applied.'
-                    : hasBathroom
-                      ? 'Floor to Ceiling Cabinet is not available when a Bathroom is applied.'
-                      : hasPassengerDoor
-                        ? 'Floor to Ceiling Cabinet is not available when a Passenger Side Door is applied.'
-                        : null;
+                  : hasPassengerDoor
+                    ? 'Floor to Ceiling Cabinet is not available when a Passenger Side Door is applied.'
+                    : null;
 
                 return (
                   <OptionPill
