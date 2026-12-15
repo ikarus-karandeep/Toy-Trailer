@@ -70,6 +70,14 @@ export default function Configurator({ onModelReady }) {
 
   const handleTabClick = () => setSectionIdx(0)
 
+  useEffect(() => {
+    if (activeTab === 'INTERIOR') {
+      setViewMode('INTERIOR')
+    } else if (activeTab === 'EXTERIOR') {
+      setViewMode('EXTERIOR')
+    }
+  }, [activeTab, setViewMode])
+
   return (
     <>
       {/* ── UNIFIED RESPONSIVE LAYOUT ── */}

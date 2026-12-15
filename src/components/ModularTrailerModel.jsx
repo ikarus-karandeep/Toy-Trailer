@@ -1785,7 +1785,7 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
             const acInwardOffset = hasBathroom ? 4 * 0.3048 : 0;
             addons.traverse((child) => {
                 const nameLower = (child.name || '').toLowerCase();
-                if (nameLower.includes('mini split ac') || nameLower.includes('mini_split_ac')) {
+                if ((nameLower.includes('mini split ac') || nameLower.includes('mini_split_ac')) && !nameLower.includes('camera')) {
                     if (child.userData.origAcPosX === undefined) {
                         child.userData.origAcPosX = child.position.x;
                     }

@@ -536,8 +536,28 @@ function CameraController({ viewMode, cameraResetTrigger, modelGroupRef, cameraC
   return null
 }
 
+function CanvasClickListener({ cameraControlsRef }) {
+  const { gl } = useThree()
+  const { focusedCamera, setFocusedCamera, triggerCameraReset } = useConfigurator()
+
+  useEffect(() => {
+    const dom = gl?.domElement
+    if (!dom) return
+    const handlePointerDown = () => {
+      if (focusedCamera) {
+        setFocusedCamera(null)
+        triggerCameraReset()
+      }
+    }
+    dom.addEventListener('pointerdown', handlePointerDown)
+    return () => dom.removeEventListener('pointerdown', handlePointerDown)
+  }, [gl, focusedCamera, setFocusedCamera, triggerCameraReset, cameraControlsRef])
+
+  return null
+}
+
 function FocusedCameraListener({ modelGroupRef, cameraControlsRef, setIsTransitioning }) {
-  const { focusedCamera, focusedCameraTrigger, setFocusedCamera, viewMode, setViewMode } = useConfigurator()
+  const { focusedCamera, focusedCameraTrigger, setFocusedCamera, viewMode, setViewMode, bathroom } = useConfigurator()
   const { camera } = useThree()
 
   useEffect(() => {
@@ -600,6 +620,10 @@ function FocusedCameraListener({ modelGroupRef, cameraControlsRef, setIsTransiti
 
         const cameraPosition = new THREE.Vector3()
         targetCamera.getWorldPosition(cameraPosition)
+
+        if (focusedCamera === 'Mini Split AC Camera' && bathroom && bathroom !== 'none') {
+          cameraPosition.x += 4 * 0.3048 + 1.2
+        }
 
         const currentPos = new THREE.Vector3()
         cameraControlsRef.current.getPosition(currentPos)
@@ -1413,9 +1437,9 @@ const TrailerViewer = forwardRef(function TrailerViewer({ onModelReady, fullscre
                 cameraControlsRef={cameraControlsRef}
                 setIsTransitioning={setIsTransitioning}
               />
-              {/* <CanvasClickListener
+              <CanvasClickListener
                 cameraControlsRef={cameraControlsRef}
-              /> */}
+              />
               <CameraControls
                 ref={cameraControlsRef}
                 enabled={!isTransitioning}
