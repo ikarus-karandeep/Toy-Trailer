@@ -43,8 +43,11 @@ export default function SizeCapacityPanel({ activeSectionTitle }) {
     if (isGooseneck) {
       return LENGTH_OPTIONS.filter((opt) => parseInt(opt.id, 10) >= 28)
     }
+    if (width === '7ft') {
+      return LENGTH_OPTIONS.filter((o) => parseInt(o.id, 10) <= 20)
+    }
     return LENGTH_OPTIONS
-  }, [isGooseneck])
+  }, [isGooseneck, width])
 
   const lengthIndex = lengthOptions.findIndex((o) => o.id === length)
   const selectedLength = lengthOptions[lengthIndex] ?? lengthOptions[0]
@@ -89,6 +92,9 @@ export default function SizeCapacityPanel({ activeSectionTitle }) {
                   } else if (opt.id === '7ft') {
                     if (axleCount === 'triple') {
                       setAxleCount('tandem');
+                    }
+                    if (parseInt(length, 10) > 20) {
+                      setLength('20');
                     }
                   }
                 }}
