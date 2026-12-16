@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
+import { useConfigurator } from '../context/ConfiguratorContext'
 import * as THREE from 'three'
 import { Line2 } from 'three/examples/jsm/lines/Line2.js'
 import { LineGeometry } from 'three/examples/jsm/lines/LineGeometry.js'
@@ -33,11 +34,18 @@ function computeDims(group, camera) {
   // Only recalculate the expensive total bounding box every 200ms to prevent camera rotation lag
   if (now - _lastBoxUpdate > 200) {
     _cachedBox.makeEmpty()
-    group.traverseVisible((child) => {
-      if (!child.isMesh || !child.geometry) return
-      if (!child.geometry.boundingBox) child.geometry.computeBoundingBox()
-      _childBox.copy(child.geometry.boundingBox).applyMatrix4(child.matrixWorld)
-      _cachedBox.union(_childBox)
+    const baseRoots = []
+    group.traverse((obj) => {
+      if (obj.userData?.isBaseForDimensions) baseRoots.push(obj)
+    })
+    const rootsToMeasure = baseRoots.length > 0 ? baseRoots : [group]
+    rootsToMeasure.forEach((root) => {
+      root.traverseVisible((child) => {
+        if (!child.isMesh || !child.geometry) return
+        if (!child.geometry.boundingBox) child.geometry.computeBoundingBox()
+        _childBox.copy(child.geometry.boundingBox).applyMatrix4(child.matrixWorld)
+        _cachedBox.union(_childBox)
+      })
     })
     _lastBoxUpdate = now
   }
@@ -67,8 +75,8 @@ function computeDims(group, camera) {
       ft: _size.y * M_TO_FT, label: 'height', axis: 'y',
     },
     width: {
-      start: [xZAxis, bottomY, min.z],
-      end:   [xZAxis, bottomY, max.z],
+      start: [xZAxis, max.y + 0.15, min.z],
+      end:   [xZAxis, max.y + 0.15, max.z],
       ft: _size.z * M_TO_FT, label: 'wide', axis: 'z',
     },
   }
@@ -209,6 +217,13 @@ function DimAxis({ dimKey, axis, dimsRef }) {
 }
 
 export default function ModelDimensions({ groupRef }) {
+  const { width, length, interiorHeight } = useConfigurator()
+  const selectedWidthFt = parseFloat(width) || 8.5
+  const selectedLengthFt = parseFloat(length) || 24
+  const hMatch = String(interiorHeight || '').match(/^(\d+)ft(\d+)?$/)
+  const selectedHeightFt = hMatch
+    ? parseInt(hMatch[1], 10) + (hMatch[2] ? parseInt(hMatch[2], 10) / 12 : 0)
+    : (parseFloat(interiorHeight) || 7)
   const dimsRef = useRef(null)
   const [hasDims, setHasDims] = useState(false)
   const lastCamRef = useRef(new THREE.Vector3(Infinity, 0, 0))
@@ -223,6 +238,10 @@ export default function ModelDimensions({ groupRef }) {
         if (hasDims) setHasDims(false)
         return
     }
+
+    d.length.ft = selectedLengthFt
+    d.width.ft = selectedWidthFt
+    d.height.ft = selectedHeightFt
 
     const camMoved = camera.position.distanceTo(lastCamRef.current) >= CAM_THRESHOLD
     const modelResized = !lastSizeRef.current.equals(_size)

@@ -2457,6 +2457,9 @@ export default function ModularTrailerModel({ widthFt, lengthFt, heightFt, envir
     // ── activeScenes must be computed BEFORE generatedETracks so the proxy scan
     // uses the CURRENT render's scene list (not the stale ref from last render).
     const activeScenes = useMemo(() => {
+        ;[base, baseMeshes, frontStyle].forEach((s) => {
+            if (s) s.userData.isBaseForDimensions = true
+        })
         const scenes = [
             base, baseMeshes,
             frontStyle, rearDoors, sideDoors, extFinish,

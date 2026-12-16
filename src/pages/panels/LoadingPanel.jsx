@@ -172,7 +172,12 @@ export default function LoadingPanel({ activeSectionTitle }) {
       {show('SIDE DOOR') && (
         <div className="contents">
         <OptionSection title="SIDE DOOR">
-          <>
+          {parseFloat(length) < 16 ? (
+            <p className="text-gray-400 text-xs tracking-wider mb-4 -mt-3">
+              * Side door options are hidden for trailers under 16ft length.
+            </p>
+          ) : (
+            <>
               <p className="text-gray-400 text-xs tracking-wider mb-4 -mt-3">36" X 72" Steel base (Standard on Passenger Side)</p>
               
               <div className="mb-4">
@@ -202,14 +207,11 @@ export default function LoadingPanel({ activeSectionTitle }) {
                          else price = 295;
                       }
                       
-                      const isShortForDoors = opt.id !== 'none' && parseFloat(length) < 16;
                       const is48x78Locked = opt.id === '48x78' && parseFloat(length) < 18;
-                      const isDoorLocked = isShortForDoors || is48x78Locked;
-                      const doorDisabledReason = isShortForDoors
-                        ? 'Side door options require a minimum length of 16ft.'
-                        : is48x78Locked
-                          ? '48" X 78" door requires a minimum length of 18ft.'
-                          : null;
+                      const isDoorLocked = is48x78Locked;
+                      const doorDisabledReason = is48x78Locked
+                        ? '48" X 78" door requires a minimum length of 18ft.'
+                        : null;
                       return (
                         <OptionPill
                           key={opt.id}
@@ -242,6 +244,7 @@ export default function LoadingPanel({ activeSectionTitle }) {
                   <img src="/Rear door.png" className="w-[120px] sm:w-[150px] md:w-full md:max-w-[200px] lg:max-w-[300px] mx-auto object-contain my-4" />
                 </div>
               </>
+            )}
           </OptionSection>
         </div>
       )}
