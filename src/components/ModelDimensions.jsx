@@ -34,6 +34,7 @@ function computeDims(group, camera) {
   // Only recalculate the expensive total bounding box every 200ms to prevent camera rotation lag
   if (now - _lastBoxUpdate > 200) {
     _cachedBox.makeEmpty()
+    group.updateMatrixWorld(true)
     const baseRoots = []
     group.traverse((obj) => {
       if (obj.userData?.isBaseForDimensions) baseRoots.push(obj)
@@ -42,7 +43,7 @@ function computeDims(group, camera) {
     rootsToMeasure.forEach((root) => {
       root.traverseVisible((child) => {
         if (!child.isMesh || !child.geometry) return
-        if (!child.geometry.boundingBox) child.geometry.computeBoundingBox()
+        if (!child.geometry.boundingBox || group.userData?.isAnimatingSize) child.geometry.computeBoundingBox()
         _childBox.copy(child.geometry.boundingBox).applyMatrix4(child.matrixWorld)
         _cachedBox.union(_childBox)
       })
@@ -222,15 +223,22 @@ export default function ModelDimensions({ groupRef }) {
   const selectedLengthFt = parseFloat(length) || 24
   const hMatch = String(interiorHeight || '').match(/^(\d+)ft(\d+)?$/)
   const selectedHeightFt = hMatch
-    ? parseInt(hMatch[1], 10) + (hMatch[2] ? parseInt(hMatch[2], 10) / 12 : 0)
+    ? parseInt(hMatch[1], 10) + (hMatch[2] ? parseInt(hMatch[2], 10) / 10 : 0)
     : (parseFloat(interiorHeight) || 7)
   const dimsRef = useRef(null)
   const [hasDims, setHasDims] = useState(false)
   const lastCamRef = useRef(new THREE.Vector3(Infinity, 0, 0))
   const lastSizeRef = useRef(new THREE.Vector3())
 
+  useEffect(() => {
+    _lastBoxUpdate = 0
+  }, [width, length, interiorHeight])
+
   useFrame(({ camera }) => {
     if (!groupRef.current) return
+    if (groupRef.current.userData?.isAnimatingSize) {
+      _lastBoxUpdate = 0
+    }
     
     const d = computeDims(groupRef.current, camera)
     
@@ -246,7 +254,7 @@ export default function ModelDimensions({ groupRef }) {
     const camMoved = camera.position.distanceTo(lastCamRef.current) >= CAM_THRESHOLD
     const modelResized = !lastSizeRef.current.equals(_size)
     
-    if (camMoved || modelResized) {
+    if (camMoved || modelResized || groupRef.current.userData?.isAnimatingSize) {
       lastCamRef.current.copy(camera.position)
       lastSizeRef.current.copy(_size)
       dimsRef.current = d

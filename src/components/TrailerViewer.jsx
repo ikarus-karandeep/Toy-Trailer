@@ -37,12 +37,12 @@ function computeTrailerBounds(modelGroup) {
 
   const box = new THREE.Box3();
   const groundBox = new THREE.Box3();
-  
+
   modelGroup.traverse((node) => {
     if (node.isMesh && (node.visible || node.name.toLowerCase().includes('proxy'))) {
       let isIgnoredForBounds = false;
       let isIgnoredForGround = false;
-      
+
       let curr = node;
       while (curr) {
         const n = (curr.name || '').toLowerCase();
@@ -117,7 +117,7 @@ function CameraFit({ modelGroupRef, cameraControlsRef, configKey, viewMode, grou
   useFrame(() => {
     if (viewModeRef.current === 'INTERIOR') return
     if (!modelGroupRef.current || !cameraControlsRef.current) return
-    
+
     // Check if initial fit is needed
     if (!cameraInitRef.current) {
       let hasMeshes = false
@@ -131,7 +131,7 @@ function CameraFit({ modelGroupRef, cameraControlsRef, configKey, viewMode, grou
       const isMobile = size.width < 768;
       cameraControlsRef.current.minDistance = maxDim * 0.1
       cameraControlsRef.current.maxDistance = maxDim * (isMobile ? 3.0 : 1.5)
-      
+
       // Default polar limits (same as former declarative props)
       cameraControlsRef.current.minPolarAngle = 0.2
       cameraControlsRef.current.maxPolarAngle = Math.PI / 2
@@ -201,7 +201,7 @@ function CameraFit({ modelGroupRef, cameraControlsRef, configKey, viewMode, grou
     const padding = isMobile ? 2.0 : 1;
     cameraControlsRef.current.maxDistance = 100 * (isMobile ? 3.0 : 1.5); // Temporarily lift maxDistance so fitToBox can work, just in case
     cameraControlsRef.current.fitToBox(modelGroupRef.current, true, { paddingLeft: padding, paddingRight: padding, paddingBottom: padding, paddingTop: padding })
-    
+
     const bboxSize = new THREE.Vector3()
     lastBboxRef.current.getSize(bboxSize)
     const maxDim = Math.max(bboxSize.x, bboxSize.y, bboxSize.z)
@@ -580,7 +580,7 @@ function FocusedCameraListener({ modelGroupRef, cameraControlsRef, setIsTransiti
           modelGroupRef.current.updateMatrixWorld(true)
           const pos = new THREE.Vector3()
           targetCamera.getWorldPosition(pos)
-          
+
           // Use formatted string with precision to avoid float noise
           const currentPosStr = `${pos.x.toFixed(3)},${pos.y.toFixed(3)},${pos.z.toFixed(3)}`
 
@@ -689,9 +689,9 @@ function FocusedCameraListener({ modelGroupRef, cameraControlsRef, setIsTransiti
           let maxCos = (0.05 - lookAtTarget.y) / pivotDistance;
           maxCos = Math.max(-1, Math.min(1, maxCos));
           cameraControlsRef.current.maxPolarAngle = Math.acos(maxCos);
-          
+
           cameraControlsRef.current.minY = -Infinity
-          
+
           const noBoundary = new THREE.Box3();
           noBoundary.min.set(-Infinity, 0.05, -Infinity); // Prevent panning target below ground
           noBoundary.max.set(Infinity, Infinity, Infinity);
@@ -699,7 +699,7 @@ function FocusedCameraListener({ modelGroupRef, cameraControlsRef, setIsTransiti
 
           // Enable panning and boost truckSpeed so panning is fast despite the small pivot distance
           cameraControlsRef.current.mouseButtons.right = 2 // TRUCK
-          cameraControlsRef.current.truckSpeed = 5.0 
+          cameraControlsRef.current.truckSpeed = 5.0
         } else {
           cameraControlsRef.current.maxPolarAngle = Math.PI / 2
           cameraControlsRef.current.truckSpeed = 2.0 // Default
@@ -707,7 +707,7 @@ function FocusedCameraListener({ modelGroupRef, cameraControlsRef, setIsTransiti
 
         setTimeout(() => {
           if (!cameraControlsRef.current) return
-          cameraControlsRef.current.enabled = true; 
+          cameraControlsRef.current.enabled = true;
 
           // Normalize azimuth angle to prevent "unwinding" spins
           let az = cameraControlsRef.current.azimuthAngle;
@@ -1125,10 +1125,10 @@ function GroundModel({ modelRef }) {
       // Trailer is oriented along the X axis, so length maps to X and width maps to Z.
       const predictedSizeX = (curr.lengthFt * 0.305) + 1.7;
       const predictedSizeZ = (curr.widthFt * 0.305) + 0.5;
-      
+
       const isAnimating = !!modelRef.current.userData.isAnimatingSize;
       const isSizeStable = Math.abs(targetLengthFt - curr.lengthFt) < 0.1 && Math.abs(targetWidthFt - curr.widthFt) < 0.1;
-      
+
       if (!isAnimating && isSizeStable) {
         // Calculate how much the actual geometry extends beyond the FINAL target prediction.
         // We only do this when both the 3D geometry AND our math lerping have fully settled.
@@ -1198,12 +1198,7 @@ function SceneReadyNotifier({ meshRef, onReady }) {
 const TrailerViewer = forwardRef(function TrailerViewer({ onModelReady, fullscreen, onToggleFullscreen, onARLoadingChange }, ref) {
   const { width, length, interiorHeight, showDimensions, setShowDimensions, viewMode, cameraResetTrigger } = useConfigurator()
 
-  // Automatically turn off dimensions in the UI when the user changes the size
-  useEffect(() => {
-    if (showDimensions) {
-      setShowDimensions(false)
-    }
-  }, [width, length, interiorHeight]) // eslint-disable-line react-hooks/exhaustive-deps
+ // eslint-disable-line react-hooks/exhaustive-deps
 
   const [arUrl, setArUrl] = useState(null)
   const [arExporting, setArExporting] = useState(false)
